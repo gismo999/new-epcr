@@ -6,20 +6,20 @@
   <title>LAS EMT / AAP Clinical ePCR &amp; JRCALC Decision Support</title>
   <style>
     :root {
-      --nhs-green: #006747;
-      --nhs-green-dark: #004d35;
-      --nhs-green-light: #e6f4ef;
-      --nhs-blue: #005eb8;
-      --nhs-blue-light: #e8f1fa;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --border-soft: #e2e8f0;
+      --nhs-green: #007a53;
+      --nhs-green-dark: #00543a;
+      --nhs-green-light: #e7f6f0;
+      --nhs-blue: #0066cc;
+      --nhs-blue-light: #ebf4ff;
+      --bg: #eef3f8;
+      --card: rgba(255, 255, 255, 0.94);
+      --border: #d5e0ec;
+      --border-soft: #e6edf5;
       --text: #0f172a;
-      --text-muted: #475569;
-      --red: #dc2626;
-      --red-bg: #fef2f2;
-      --red-border: #fca5a5;
+      --text-muted: #52637a;
+      --red: #e11d48;
+      --red-bg: #fff1f2;
+      --red-border: #fda4af;
       --amber: #d97706;
       --amber-bg: #fffbeb;
       --amber-border: #fcd34d;
@@ -29,28 +29,34 @@
       --purple: #7c3aed;
       --purple-bg: #f5f3ff;
       --purple-border: #c4b5fd;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --radius: 10px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --radius: 22px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 12% 0%, #e0f2fe 0%, transparent 40%), radial-gradient(circle at 88% 8%, #dcfce7 0%, transparent 38%), var(--bg);
+      background-attachment: fixed;
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.48;
       font-size: 14px;
     }
 
-    /* Top Header */
+    /* Top Header (Frosted Bubble Glass) */
     .topbar {
-      background: linear-gradient(135deg, var(--nhs-green-dark), var(--nhs-green));
+      background: linear-gradient(135deg, rgba(0, 84, 58, 0.95), rgba(0, 122, 83, 0.92));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       color: #fff;
-      padding: 12px 20px;
+      padding: 12px 22px;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 6px 20px rgba(0, 61, 41, 0.18);
     }
     .topbar-inner {
       max-width: 1580px;
@@ -66,39 +72,41 @@
       background: #ffd100;
       color: #003d29;
       font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 13px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
       letter-spacing: 0.4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand h1 { font-size: 17px; font-weight: 750; letter-spacing: -0.3px; }
     .brand p { font-size: 12px; opacity: 0.88; }
     .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .btn {
       border: 1px solid transparent;
-      border-radius: 7px;
-      padding: 7px 12px;
+      border-radius: 999px;
+      padding: 8px 15px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 650;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.15s ease;
+      transition: all 0.2s var(--ease);
     }
-    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
-    .btn-light:hover { background: rgba(255,255,255,0.26); }
-    .btn-yellow { background: #ffd100; color: #003d29; }
-    .btn-yellow:hover { background: #facc15; }
-    .btn-primary { background: var(--nhs-green); color: #fff; }
-    .btn-primary:hover { background: var(--nhs-green-dark); }
+    .btn:active { transform: scale(0.96); }
+    .btn-light { background: rgba(255,255,255,0.18); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .btn-light:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
+    .btn-yellow { background: #ffd100; color: #003d29; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .btn-yellow:hover { background: #facc15; transform: translateY(-1px); }
+    .btn-primary { background: var(--nhs-green); color: #fff; box-shadow: 0 4px 12px rgba(0,122,83,0.25); }
+    .btn-primary:hover { background: var(--nhs-green-dark); transform: translateY(-1px); }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
-    .btn-outline:hover { background: #f8fafc; }
+    .btn-outline:hover { background: #f8fafc; border-color: var(--nhs-green); color: var(--nhs-green); }
 
     .disclaimer {
-      background: #fef3c7;
-      border-bottom: 1px solid #f59e0b;
+      background: rgba(254, 243, 199, 0.9);
+      border-bottom: 1px solid #fcd34d;
       color: #78350f;
       padding: 7px 20px;
       font-size: 12px;
@@ -107,39 +115,41 @@
 
     .scenario-bar {
       max-width: 1580px;
-      margin: 12px auto 0;
-      padding: 0 16px;
+      margin: 14px auto 0;
+      padding: 0 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
     .scenario-bar span {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11.5px;
+      font-weight: 750;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
     .chip-btn {
       background: #fff;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 4px 10px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s var(--ease);
     }
-    .chip-btn:hover { border-color: var(--nhs-green); color: var(--nhs-green); background: var(--nhs-green-light); }
+    .chip-btn:hover { border-color: var(--nhs-green); color: var(--nhs-green); background: var(--nhs-green-light); transform: translateY(-1px); }
 
     .layout {
       max-width: 1580px;
-      margin: 14px auto 40px;
-      padding: 0 16px;
+      margin: 16px auto 48px;
+      padding: 0 18px;
       display: grid;
-      grid-template-columns: minmax(0, 1.75fr) minmax(350px, 1fr);
-      gap: 18px;
+      grid-template-columns: minmax(0, 1.75fr) minmax(355px, 1fr);
+      gap: 20px;
       align-items: start;
     }
     @media (max-width: 1120px) {
@@ -149,15 +159,16 @@
 
     .card {
       background: var(--card);
-      border: 1px solid var(--border-soft);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       overflow: hidden;
+      transition: box-shadow 0.25s var(--ease);
     }
     .card-header {
-      padding: 12px 16px;
-      background: #f8fafc;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, #fafcff 0%, #f4f8fc 100%);
       border-bottom: 1px solid var(--border-soft);
       display: flex;
       align-items: center;
@@ -166,168 +177,253 @@
       flex-wrap: wrap;
     }
     .card-header h2 {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 15.5px;
+      font-weight: 750;
       color: var(--text);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      letter-spacing: -0.2px;
     }
     .step-badge {
-      background: var(--nhs-green);
+      background: linear-gradient(135deg, var(--nhs-green), #10b981);
       color: #fff;
       font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
+      font-weight: 800;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,122,83,0.28);
     }
-    .card-body { padding: 16px; }
+    .card-body { padding: 18px 20px; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
     @media (max-width: 720px) {
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 650; color: var(--text-muted); padding-left: 4px; }
     input[type="text"], input[type="number"], select, textarea {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
       font-size: 13.5px;
       font-family: inherit;
-      background: #fff;
+      background: #fbfdff;
       color: var(--text);
+      transition: all 0.2s var(--ease);
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
+      background: #fff;
       border-color: var(--nhs-green);
-      box-shadow: 0 0 0 3px rgba(0, 103, 71, 0.14);
+      box-shadow: 0 0 0 4px rgba(0, 122, 83, 0.13);
     }
-    textarea { resize: vertical; min-height: 60px; }
+    textarea { resize: vertical; min-height: 68px; border-radius: 16px; }
 
-    /* Progressive Disclosure Branch Blocks */
+    /* Quick-Tap Mini Bubbles inside SOCRATES / Inputs */
+    .quick-bubbles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .qb {
+      background: #f1f5f9;
+      border: 1px solid #dbe4ef;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+    }
+    .qb:hover { background: var(--nhs-green-light); border-color: var(--nhs-green); color: var(--nhs-green-dark); transform: translateY(-1px); }
+
+    /* Adaptive "Questions to Ask Next" Bubble Dock */
+    .ask-dock {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+      border: 1.5px solid #bae6fd;
+      border-radius: 20px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      animation: popIn 0.25s var(--ease);
+    }
+    .ask-dock-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ask-bubbles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ask-pill {
+      background: #fff;
+      border: 1.5px solid #93c5fd;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.08);
+      transition: all 0.2s var(--ease);
+    }
+    .ask-pill:hover { transform: translateY(-2px); border-color: var(--nhs-blue); background: var(--nhs-blue-light); color: #1e3a8a; }
+    .ask-pill.urgent { border-color: var(--red-border); background: var(--red-bg); color: #9f1239; }
+    .ask-pill.urgent:hover { border-color: var(--red); background: #ffe4e6; }
+    .auto-toast {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--nhs-green-dark);
+      background: var(--nhs-green-light);
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .auto-toast.show { display: inline-flex; animation: popIn 0.22s var(--ease); }
+
+    /* Progressive Disclosure Branch Bubbles */
     .branch-block {
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      margin-bottom: 10px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      margin-bottom: 11px;
       background: #fff;
       overflow: hidden;
-      transition: border-color 0.15s ease;
+      transition: all 0.22s var(--ease);
+      box-shadow: var(--shadow-sm);
     }
+    .branch-block:hover { border-color: var(--border); }
     .branch-block.open {
       border-color: var(--nhs-green);
-      box-shadow: 0 0 0 2px rgba(0,103,71,0.08);
+      box-shadow: 0 6px 18px rgba(0, 122, 83, 0.1);
     }
     .branch-block.open.red-branch {
       border-color: var(--red);
-      box-shadow: 0 0 0 2px rgba(220,38,38,0.1);
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.12);
     }
     .branch-toggle {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 13px;
-      background: #f8fafc;
+      padding: 12px 16px;
+      background: #f8fbff;
       cursor: pointer;
       user-select: none;
       font-weight: 700;
       font-size: 13.5px;
+      transition: background 0.2s var(--ease);
     }
-    .branch-toggle:hover { background: #f1f5f9; }
+    .branch-toggle:hover { background: #f1f6fc; }
     .branch-block.open .branch-toggle { background: var(--nhs-green-light); color: var(--nhs-green-dark); }
-    .branch-block.open.red-branch .branch-toggle { background: var(--red-bg); color: #991b1b; }
-    .branch-toggle-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .branch-block.open.red-branch .branch-toggle { background: var(--red-bg); color: #9f1239; }
+    .branch-toggle-left { display: flex; align-items: center; gap: 11px; }
     .branch-toggle input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       accent-color: var(--nhs-green);
       cursor: pointer;
     }
     .neg-preview {
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 650;
       color: var(--text-muted);
-      background: #e2e8f0;
-      padding: 2px 8px;
+      background: #e6eef7;
+      padding: 4px 11px;
       border-radius: 999px;
+      transition: all 0.2s var(--ease);
     }
-    .branch-block.open .neg-preview {
-      background: var(--nhs-green);
-      color: #fff;
-    }
-    .branch-block.open.red-branch .neg-preview {
-      background: var(--red);
-      color: #fff;
-    }
+    .branch-block.open .neg-preview { background: var(--nhs-green); color: #fff; }
+    .branch-block.open.red-branch .neg-preview { background: var(--red); color: #fff; }
     .branch-content {
       display: none;
-      padding: 13px;
+      padding: 15px 16px;
       border-top: 1px solid var(--border-soft);
       background: #fff;
-      animation: fadeIn 0.18s ease;
+      animation: slideDown 0.24s var(--ease);
     }
     .branch-block.open .branch-content { display: block; }
 
-    /* Checkboxes */
+    /* Bubble Checkboxes */
     .check-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
     .check-item {
-      display: flex;
-      align-items: flex-start;
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      background: #fff;
+      padding: 8px 14px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 999px;
+      background: #f9fbfd;
       cursor: pointer;
-      transition: all 0.12s ease;
-      font-size: 13px;
+      transition: all 0.18s var(--ease);
+      font-size: 12.8px;
+      font-weight: 500;
     }
-    .check-item:hover { background: #f8fafc; border-color: var(--border); }
-    .check-item input { margin-top: 2px; accent-color: var(--nhs-green); width: 15px; height: 15px; flex-shrink: 0; }
-    .check-item.red-flag { border-left: 3px solid var(--red); }
-    .check-item.red-flag:has(input:checked) { background: var(--red-bg); border-color: var(--red-border); color: #991b1b; font-weight: 600; }
-    .check-item.amber-flag { border-left: 3px solid var(--amber); }
-    .check-item.amber-flag:has(input:checked) { background: var(--amber-bg); border-color: var(--amber-border); color: #92400e; font-weight: 600; }
-    .check-item:has(input:checked):not(.red-flag):not(.amber-flag) { background: var(--nhs-green-light); border-color: var(--nhs-green); font-weight: 600; }
+    .check-item:hover { background: #f1f5f9; border-color: var(--border); transform: translateY(-1px); }
+    .check-item input { accent-color: var(--nhs-green); width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+    .check-item.red-flag { border-color: #fecdd3; }
+    .check-item.red-flag:has(input:checked) { background: var(--red-bg); border-color: var(--red); color: #9f1239; font-weight: 700; box-shadow: 0 3px 10px rgba(225,29,72,0.14); }
+    .check-item.amber-flag { border-color: #fde68a; }
+    .check-item.amber-flag:has(input:checked) { background: var(--amber-bg); border-color: var(--amber); color: #92400e; font-weight: 700; box-shadow: 0 3px 10px rgba(217,119,6,0.14); }
+    .check-item:has(input:checked):not(.red-flag):not(.amber-flag) { background: var(--nhs-green-light); border-color: var(--nhs-green); color: var(--nhs-green-dark); font-weight: 700; box-shadow: 0 3px 10px rgba(0,122,83,0.14); }
 
-    /* Presenting Complaint Selector Cards */
+    /* Presenting Complaint Bubble Cards */
     .pc-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 10px;
+      gap: 11px;
     }
     .pc-card {
       border: 2px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 20px;
+      padding: 14px;
       cursor: pointer;
-      background: #fff;
-      transition: all 0.15s ease;
+      background: #fbfdff;
+      transition: all 0.22s var(--ease);
       display: flex;
       flex-direction: column;
       gap: 4px;
       user-select: none;
+      box-shadow: var(--shadow-sm);
     }
-    .pc-card:hover { border-color: var(--nhs-green); transform: translateY(-1px); }
+    .pc-card:hover { border-color: var(--nhs-green); transform: translateY(-2px); background: #fff; }
     .pc-card.active {
       border-color: var(--nhs-green);
-      background: var(--nhs-green-light);
-      box-shadow: 0 0 0 2px rgba(0,103,71,0.12);
+      background: linear-gradient(145deg, #e7f6f0, #ffffff);
+      box-shadow: 0 8px 20px rgba(0, 122, 83, 0.16);
+      transform: translateY(-2px);
     }
-    .pc-card .pc-icon { font-size: 20px; }
-    .pc-card .pc-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
+    .pc-card .pc-icon { font-size: 22px; }
+    .pc-card .pc-title { font-weight: 750; font-size: 13.5px; color: var(--text); }
     .pc-card .pc-sub { font-size: 11.5px; color: var(--text-muted); }
 
     /* Score Badges & Alerts */
@@ -335,32 +431,33 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 12.5px;
+      font-weight: 750;
+      font-size: 12px;
     }
     .pill-green { background: var(--green-bg); color: #166534; border: 1px solid var(--green-border); }
     .pill-amber { background: var(--amber-bg); color: #92400e; border: 1px solid var(--amber-border); }
-    .pill-red { background: var(--red-bg); color: #991b1b; border: 1px solid var(--red-border); }
+    .pill-red { background: var(--red-bg); color: #9f1239; border: 1px solid var(--red-border); }
     .pill-blue { background: var(--nhs-blue-light); color: #1e40af; border: 1px solid #93c5fd; }
     .pill-purple { background: var(--purple-bg); color: #5b21b6; border: 1px solid var(--purple-border); }
 
     .alert {
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 15px;
+      border-radius: 16px;
       font-size: 13px;
       margin-top: 10px;
-      border: 1px solid;
+      border: 1.5px solid;
+      animation: popIn 0.2s var(--ease);
     }
-    .alert-red { background: var(--red-bg); border-color: var(--red-border); color: #991b1b; }
+    .alert-red { background: var(--red-bg); border-color: var(--red-border); color: #9f1239; }
     .alert-amber { background: var(--amber-bg); border-color: var(--amber-border); color: #92400e; }
     .alert-green { background: var(--green-bg); border-color: var(--green-border); color: #166534; }
     .alert-blue { background: var(--nhs-blue-light); border-color: #93c5fd; color: #1e3a8a; }
     .alert-purple { background: var(--purple-bg); border-color: var(--purple-border); color: #4c1d95; }
 
-    .module-box { display: none; border-top: 4px solid var(--nhs-green); }
-    .module-box.visible { display: block; animation: fadeIn 0.2s ease; }
+    .module-box { display: none; border-top: 5px solid var(--nhs-green); }
+    .module-box.visible { display: block; animation: slideDown 0.28s var(--ease); }
     .module-box[data-mod="trauma"] { border-top-color: var(--red); }
     .module-box[data-mod="stroke"] { border-top-color: #ea580c; }
     .module-box[data-mod="chest"] { border-top-color: #be123c; }
@@ -368,75 +465,78 @@
     .module-box[data-mod="mental"] { border-top-color: var(--purple); }
     .module-box[data-mod="falls"] { border-top-color: #0d9488; }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
 
     .sub-heading {
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 11.8px;
+      font-weight: 800;
       color: var(--nhs-green-dark);
-      margin: 12px 0 8px;
-      padding-bottom: 4px;
+      margin: 14px 0 9px;
+      padding-bottom: 5px;
       border-bottom: 1px solid var(--border-soft);
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.45px;
     }
     .sub-heading:first-child { margin-top: 0; }
 
     /* Right Sticky Sidebar */
-    .sidebar { position: sticky; top: 74px; }
+    .sidebar { position: sticky; top: 76px; }
     .cds-card {
-      background: #fff;
-      border: 1px solid var(--border-soft);
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.85);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       overflow: hidden;
     }
     .cds-header {
-      padding: 11px 14px;
-      font-weight: 700;
+      padding: 13px 16px;
+      font-weight: 750;
       font-size: 14px;
       border-bottom: 1px solid var(--border-soft);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #f8fafc;
+      background: linear-gradient(180deg, #fafcff, #f4f8fc);
     }
-    .cds-body { padding: 14px; }
+    .cds-body { padding: 15px; }
 
     .disp-banner {
-      padding: 14px;
-      border-radius: 9px;
+      padding: 15px 16px;
+      border-radius: 18px;
       border: 2px solid;
       margin-bottom: 10px;
+      transition: all 0.25s var(--ease);
     }
     .disp-banner h3 { font-size: 15px; margin-bottom: 4px; }
     .disp-banner p { font-size: 12.5px; }
-    .disp-red { background: var(--red-bg); border-color: var(--red); color: #7f1d1d; }
+    .disp-red { background: var(--red-bg); border-color: var(--red); color: #881337; }
     .disp-amber { background: var(--amber-bg); border-color: var(--amber); color: #78350f; }
     .disp-blue { background: var(--nhs-blue-light); border-color: var(--nhs-blue); color: #1e3a8a; }
     .disp-green { background: var(--green-bg); border-color: var(--green); color: #14532d; }
 
     .ddx-item {
       border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
-      background: #fff;
+      border-radius: 16px;
+      padding: 10px 13px;
+      margin-bottom: 9px;
+      background: #fbfdff;
+      box-shadow: var(--shadow-sm);
     }
     .ddx-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
-    .ddx-name { font-weight: 700; font-size: 13px; }
+    .ddx-name { font-weight: 750; font-size: 13px; }
     .ddx-why { font-size: 12px; color: var(--text-muted); }
-    .ddx-action { font-size: 11.5px; color: var(--nhs-green-dark); margin-top: 3px; font-weight: 600; }
+    .ddx-action { font-size: 11.5px; color: var(--nhs-green-dark); margin-top: 3px; font-weight: 650; }
 
     .med-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
-    .med-table th, .med-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border-soft); }
+    .med-table th, .med-table td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border-soft); }
     .med-table th { background: #f8fafc; font-weight: 700; color: var(--text-muted); }
     .med-ref-box {
-      background: #f8fafc;
+      background: #f8fbff;
       border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border-radius: 16px;
+      padding: 11px 14px;
       font-size: 12.5px;
       margin-top: 10px;
     }
@@ -446,19 +546,19 @@
       color: #e2e8f0;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11.8px;
-      padding: 12px;
-      border-radius: 8px;
+      padding: 14px;
+      border-radius: 16px;
       white-space: pre-wrap;
       max-height: 380px;
       overflow-y: auto;
       line-height: 1.5;
     }
 
-    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .mini-stat { background: #f8fafc; border: 1px solid var(--border-soft); border-radius: 8px; padding: 8px; text-align: center; }
-    .mini-stat .val { font-size: 18px; font-weight: 800; }
-    .mini-stat .lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-    .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
+    .mini-stat { background: #f8fbff; border: 1px solid var(--border-soft); border-radius: 16px; padding: 10px 8px; text-align: center; }
+    .mini-stat .val { font-size: 19px; font-weight: 800; }
+    .mini-stat .lbl { font-size: 11px; color: var(--text-muted); font-weight: 650; }
+    .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #e2e8f0; color: #334155; }
 
     @media print {
       .topbar, .disclaimer, .scenario-bar, .no-print { display: none !important; }
@@ -544,9 +644,19 @@
             </div>
           </div>
 
-          <div class="field" style="margin-bottom: 14px;">
-            <label for="pcText">Presenting Complaint (PC) &amp; History of Presenting Complaint (HPC)</label>
-            <textarea id="pcText" placeholder="Brief summary of presenting complaint &amp; scene findings..." oninput="updateAll()"></textarea>
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="pcText">Presenting Complaint (PC) &amp; HPC — <em>Type naturally to auto-populate age, sex, modules &amp; follow-up questions</em></label>
+            <textarea id="pcText" placeholder="Try typing: e.g. '78F fell on rug, hit head, on apixaban' or '59M central crushing chest pain radiating to left arm'..." oninput="handlePcAutoPopulate(); updateAll()"></textarea>
+            <div class="auto-toast" id="autoToast">✨ Auto-populated from your notes</div>
+          </div>
+
+          <!-- SMART ADAPTIVE "QUESTIONS TO ASK NEXT" BUBBLE DOCK -->
+          <div class="ask-dock no-print" id="askDock">
+            <div class="ask-dock-title">
+              <span>💬 Next Questions to Ask Patient (Tap a bubble to jump / answer)</span>
+              <span class="tag" id="askCount">Guided Mode</span>
+            </div>
+            <div class="ask-bubbles" id="askBubbles"></div>
           </div>
 
           <div class="sub-heading">Select Incident Problem Module(s) — Unchecked Sub-Questions Auto-Log as Pertinent Negatives</div>
@@ -1173,7 +1283,12 @@
               <div class="grid-3" style="margin-bottom:10px;">
                 <div class="field">
                   <label for="socSite"><strong>S</strong>ite</label>
-                  <input type="text" id="socSite" list="dl-socSite" placeholder="Type or select site…" oninput="updateAll()" />
+                  <input type="text" id="socSite" list="dl-socSite" placeholder="Type or tap bubble…" oninput="updateAll()" />
+                  <div class="quick-bubbles">
+                    <button type="button" class="qb" onclick="setVal('socSite','Central / Retrosternal')">Central</button>
+                    <button type="button" class="qb" onclick="setVal('socSite','Left-sided chest')">Left Chest</button>
+                    <button type="button" class="qb" onclick="setVal('socSite','Epigastric')">Epigastric</button>
+                  </div>
                   <datalist id="dl-socSite">
                     <option value="Central / Retrosternal"></option>
                     <option value="Left-sided chest"></option>
@@ -1184,7 +1299,12 @@
                 </div>
                 <div class="field">
                   <label for="socOnset"><strong>O</strong>nset</label>
-                  <input type="text" id="socOnset" list="dl-socOnset" placeholder="Type or select onset…" oninput="updateAll()" />
+                  <input type="text" id="socOnset" list="dl-socOnset" placeholder="Type or tap bubble…" oninput="updateAll()" />
+                  <div class="quick-bubbles">
+                    <button type="button" class="qb" onclick="setVal('socOnset','Sudden at rest')">Sudden at rest</button>
+                    <button type="button" class="qb" onclick="setVal('socOnset','Sudden on exertion')">On exertion</button>
+                    <button type="button" class="qb" onclick="setVal('socOnset','Gradual onset')">Gradual</button>
+                  </div>
                   <datalist id="dl-socOnset">
                     <option value="Sudden at rest"></option>
                     <option value="Sudden on exertion"></option>
@@ -1193,7 +1313,13 @@
                 </div>
                 <div class="field">
                   <label for="painChar"><strong>C</strong>haracter</label>
-                  <input type="text" id="painChar" list="dl-painChar" placeholder="Type or select character…" oninput="updateAll()" />
+                  <input type="text" id="painChar" list="dl-painChar" placeholder="Type or tap bubble…" oninput="updateAll()" />
+                  <div class="quick-bubbles">
+                    <button type="button" class="qb" onclick="setVal('painChar','Heavy / Crushing / Tight')">Crushing</button>
+                    <button type="button" class="qb" onclick="setVal('painChar','Sudden Tearing / Ripping')">Tearing</button>
+                    <button type="button" class="qb" onclick="setVal('painChar','Sharp / Pleuritic')">Pleuritic</button>
+                    <button type="button" class="qb" onclick="setVal('painChar','Reproducible / Musculoskeletal')">MSK</button>
+                  </div>
                   <datalist id="dl-painChar">
                     <option value="Heavy / Crushing / Tight"></option>
                     <option value="Sudden Tearing / Ripping"></option>
@@ -1204,7 +1330,12 @@
                 </div>
                 <div class="field">
                   <label for="painRad"><strong>R</strong>adiation</label>
-                  <input type="text" id="painRad" list="dl-painRad" placeholder="Type or select radiation…" oninput="updateAll()" />
+                  <input type="text" id="painRad" list="dl-painRad" placeholder="Type or tap bubble…" oninput="updateAll()" />
+                  <div class="quick-bubbles">
+                    <button type="button" class="qb" onclick="setVal('painRad','No radiation')">None</button>
+                    <button type="button" class="qb" onclick="setVal('painRad','Left/Right Arm, Jaw, or Neck')">Arm / Jaw</button>
+                    <button type="button" class="qb" onclick="setVal('painRad','Interscapular / Upper Back')">Back</button>
+                  </div>
                   <datalist id="dl-painRad">
                     <option value="No radiation"></option>
                     <option value="Left/Right Arm, Jaw, or Neck"></option>
@@ -2092,6 +2223,14 @@
 
       // --- PERTINENT POSITIVES & NEGATIVES + HANDOVER ---
       generateHandover(gcs, news, ddx, mtcPositive, strokeActive, ecg);
+      renderAdaptivePrompts({
+        gcs, news, age, bm, anticoag,
+        qFallHead, qFallMsk, qFallMed, qFallSpict,
+        qCpPain, qCpEcg, qCpRed, painChar,
+        fastFace, fastArm, fastSpeech, anyNeuro,
+        qRpWob, qRpAusc, respAnaph,
+        qMhSuic, mhOverdose, mcaOutcome
+      });
       checkMedSafety();
     }
 
@@ -2588,6 +2727,8 @@ DISPOSITION:
       document.getElementById("mcaStage1").value = "no";
       document.getElementById("mcaOutcome").value = "has";
       document.getElementById("finalDisp").value = "auto";
+      const toast = document.getElementById("autoToast");
+      if (toast) toast.classList.remove("show");
 
       loggedMeds = [];
       renderMedsTable();
@@ -2688,6 +2829,179 @@ DISPOSITION:
         document.getElementById("trClosedFx").checked = true;
       }
       updateAll();
+    }
+
+    // =========================================================================
+    // SMART AUTO-POPULATE & ADAPTIVE "NEXT QUESTIONS TO ASK" ENGINE
+    // =========================================================================
+    function setVal(id, val) {
+      const el = document.getElementById(id);
+      if (el) { el.value = val; updateAll(); }
+    }
+
+    function jumpTo(modName, checkboxId, branchId, focusId) {
+      if (modName && !activeModules.has(modName)) toggleModule(modName);
+      if (checkboxId && branchId) {
+        const cb = document.getElementById(checkboxId);
+        if (cb && !cb.checked) { cb.checked = true; toggleBranch(branchId, true); }
+      }
+      const target = document.getElementById(focusId || branchId || ("mod-" + modName));
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (focusId && typeof target.focus === "function") setTimeout(() => target.focus(), 250);
+      }
+    }
+
+    function handlePcAutoPopulate() {
+      const raw = document.getElementById("pcText").value || "";
+      const txt = raw.toLowerCase();
+      const populated = [];
+
+      // Parse Age & Sex like "78F" or "59M" or "64 yo male"
+      const ageSex = raw.match(/\b(\d{1,3})\s*(y\/?o|yr|yrs|year)?\s*(f|female|m|male)\b/i);
+      if (ageSex) {
+        const a = parseInt(ageSex[1], 10);
+        if (a > 0 && a <= 115 && !document.getElementById("ptAge").value) {
+          document.getElementById("ptAge").value = a;
+          populated.push(`Age ${a}`);
+        }
+        const s = ageSex[3].toLowerCase().startsWith("f") ? "Female" : "Male";
+        if (!document.getElementById("ptSex").value) {
+          document.getElementById("ptSex").value = s;
+          populated.push(s);
+        }
+      }
+
+      // Anticoagulants
+      if (/(apixaban|rivaroxaban|warfarin|edoxaban|dabigatran|anticoag|blood thinner)/i.test(txt) && !document.getElementById("anticoag").checked) {
+        document.getElementById("anticoag").checked = true;
+        populated.push("Anticoagulant flag");
+      }
+
+      // Auto-open modules + key branches based on natural PC text
+      if (/(chest pain|central pain|tight chest|crushing|angina|stemi|palpitation)/i.test(txt)) {
+        if (!activeModules.has("chest")) { toggleModule("chest"); populated.push("Cardiac module"); }
+        if (/(chest pain|central pain|tight chest|crushing|tearing|pleuritic)/i.test(txt) && !document.getElementById("qCpPain").checked) {
+          openBranch("qCpPain", "br-cp-pain"); populated.push("SOCRATES");
+        }
+        if (txt.includes("crushing") && !document.getElementById("painChar").value) document.getElementById("painChar").value = "Heavy / Crushing / Tight";
+        if (txt.includes("tearing") && !document.getElementById("painChar").value) document.getElementById("painChar").value = "Sudden Tearing / Ripping";
+        if (txt.includes("central") && !document.getElementById("socSite").value) document.getElementById("socSite").value = "Central / Retrosternal";
+        if (/(left arm|jaw|neck)/i.test(txt) && !document.getElementById("painRad").value) document.getElementById("painRad").value = "Left/Right Arm, Jaw, or Neck";
+      }
+
+      if (/(fell|fall|trip|slipped|found on floor|frail)/i.test(txt)) {
+        if (!activeModules.has("falls")) { toggleModule("falls"); populated.push("Elderly Faller module"); }
+        if (/(head|forehead|scalp|face|bump)/i.test(txt) && !document.getElementById("qFallHead").checked) {
+          openBranch("qFallHead", "br-fall-head"); populated.push("Head Strike");
+        }
+        if (/(hip|groin|leg|unable to stand|weight bear)/i.test(txt) && !document.getElementById("qFallMsk").checked) {
+          openBranch("qFallMsk", "br-fall-msk"); populated.push("Hip/MSK");
+        }
+      }
+
+      if (/(stroke|tia|droop|slurred|weakness|drift|aphasia|fast\+)/i.test(txt)) {
+        if (!activeModules.has("stroke")) { toggleModule("stroke"); populated.push("Stroke/TIA module"); }
+        if (txt.includes("droop") && !document.getElementById("fastFace").checked) openBranch("fastFace", "br-st-face");
+        if (/(drift|weakness|arm)/i.test(txt) && !document.getElementById("fastArm").checked) openBranch("fastArm", "br-st-arm");
+        if (/(slur|speech|aphasia)/i.test(txt) && !document.getElementById("fastSpeech").checked) openBranch("fastSpeech", "br-st-speech");
+      }
+
+      if (/(short of breath|sob|wheez|asthma|copd|breathing|dyspnoea|anaphylax|stridor)/i.test(txt)) {
+        if (!activeModules.has("breathing")) { toggleModule("breathing"); populated.push("Breathing module"); }
+        if (/(wheez|crackles)/i.test(txt) && !document.getElementById("qRpAusc").checked) {
+          openBranch("qRpAusc", "br-rp-ausc");
+          if (txt.includes("wheez") && !document.getElementById("auscultation").value) document.getElementById("auscultation").value = "Widespread Expiratory Wheeze (Asthma / COPD)";
+        }
+        if (/(asthma|copd)/i.test(txt) && !document.getElementById("qRpWob").checked) {
+          openBranch("qRpWob", "br-rp-wob");
+          if (txt.includes("asthma") && !document.getElementById("respHx").value) document.getElementById("respHx").value = "Asthma Exacerbation";
+          if (txt.includes("copd") && !document.getElementById("respHx").value) document.getElementById("respHx").value = "COPD Exacerbation (Target SpO2 88–92%)";
+        }
+      }
+
+      if (/(rtc|collision|crash|stab|gsw|open fracture|amputat|burn|scald|trauma|bleed)/i.test(txt)) {
+        if (!activeModules.has("trauma")) { toggleModule("trauma"); populated.push("Trauma module"); }
+        if (/(open fracture|fracture|broken|wrist|ankle|tibia)/i.test(txt) && !document.getElementById("qTrLimb").checked) openBranch("qTrLimb", "br-tr-limb");
+        if (/(burn|scald)/i.test(txt) && !document.getElementById("qTrBurns").checked) openBranch("qTrBurns", "br-tr-burns");
+        if (/(bleed|haemorrhage|tourniquet)/i.test(txt) && !document.getElementById("qTrBleed").checked) openBranch("qTrBleed", "br-tr-bleed");
+      }
+
+      if (/(suicid|overdose|self[- ]?harm|mental health|psychosis|hallucinat|s136|section 136)/i.test(txt)) {
+        if (!activeModules.has("mental")) { toggleModule("mental"); populated.push("Mental Health module"); }
+        if (txt.includes("suicid") && !document.getElementById("qMhSuic").checked) openBranch("qMhSuic", "br-mh-suic");
+        if (/(overdose|tablets|self[- ]?harm)/i.test(txt) && !document.getElementById("mhOverdose").checked) openBranch("mhOverdose", "br-mh-sh");
+      }
+
+      const toast = document.getElementById("autoToast");
+      if (populated.length) {
+        toast.textContent = `✨ Auto-populated: ${populated.join(" • ")}`;
+        toast.classList.add("show");
+      }
+    }
+
+    function renderAdaptivePrompts(ctx) {
+      const prompts = [];
+      const addPrompt = (label, urgent, onClickJs) => prompts.push({ label, urgent, onClickJs });
+
+      if (activeModules.size === 0) {
+        addPrompt("💬 Start by typing the Presenting Complaint above or tapping a module below", false, "document.getElementById('pcText').focus()");
+      }
+
+      // Falls prompts
+      if (activeModules.has("falls")) {
+        if (!ctx.anticoag) addPrompt("🩸 Ask: Any blood thinners / anticoagulants?", true, "document.getElementById('anticoag').focus(); document.getElementById('anticoag').scrollIntoView({behavior:'smooth',block:'center'})");
+        if (!ctx.qFallHead) addPrompt("🤕 Ask: Did they hit their head or lose consciousness?", false, "jumpTo('falls','qFallHead','br-fall-head')");
+        if (!ctx.qFallMed) addPrompt("💫 Ask: Any dizziness, blackout, or chest pain before falling?", false, "jumpTo('falls','qFallMed','br-fall-med')");
+        if (ctx.age >= 75 && !ctx.qFallSpict) addPrompt("🕊️ Consider: Check Frailty (CFS) & SPICT palliative indicators", false, "jumpTo('falls','qFallSpict','br-fall-spict')");
+      }
+
+      // Cardiac / Chest Pain prompts
+      if (activeModules.has("chest")) {
+        if (!ctx.qCpPain) addPrompt("❤️ Ask: Is there chest pain? (Opens SOCRATES)", true, "jumpTo('chest','qCpPain','br-cp-pain','socSite')");
+        if (!ctx.qCpEcg) addPrompt("📈 Action: Perform & log 12-Lead ECG", true, "jumpTo('chest','qCpEcg','br-cp-ecg','ecgFinding')");
+        if (ctx.qCpPain && !document.getElementById("socTiming").value) addPrompt("⏱️ Ask: Exact onset time & duration of pain?", false, "jumpTo('chest','qCpPain','br-cp-pain','socTiming')");
+        if (!ctx.qCpRed) addPrompt("🚨 Screen: Any tearing back pain, BP diff, or calf swelling (PE)?", false, "jumpTo('chest','qCpRed','br-cp-red')");
+        if (ctx.qCpPain) addPrompt("💊 Before GTN: Ask about Viagra/Sildenafil/Tadalafil (last 24–48h)", false, "document.getElementById('medSelect').value='gtn'; showMedInfo(); document.getElementById('medSelect').scrollIntoView({behavior:'smooth',block:'center'})");
+      }
+
+      // Stroke prompts
+      if (activeModules.has("stroke")) {
+        if (!document.getElementById("onsetHours").value) addPrompt("⏱️ Crucial: Ask exact time last seen well (Thrombolysis window)", true, "jumpTo('stroke',null,null,'onsetHours')");
+        addPrompt("🍬 Verify Blood Glucose (BM) to exclude stroke mimic", false, "document.getElementById('bm').focus(); document.getElementById('bm').scrollIntoView({behavior:'smooth',block:'center'})");
+        if (!document.getElementById("strokeConsult").value) addPrompt("📞 Action: Record LAS Stroke Video Triage / Consult outcome", false, "jumpTo('stroke',null,null,'strokeConsult')");
+      }
+
+      // Breathing prompts
+      if (activeModules.has("breathing")) {
+        if (!ctx.qRpWob) addPrompt("🫁 Assess: Work of breathing, speech & Asthma/COPD history", true, "jumpTo('breathing','qRpWob','br-rp-wob','respSpeech')");
+        if (!ctx.qRpAusc) addPrompt("🩺 Exam: Auscultate chest (wheeze, crackles, unilateral?)", true, "jumpTo('breathing','qRpAusc','br-rp-ausc','auscultation')");
+        if (ctx.news.spo2 <= 92) addPrompt("💨 Low SpO2: Confirm target 94–98% (or 88–92% if COPD)", true, "document.getElementById('spo2Scale').focus()");
+      }
+
+      // Trauma prompts
+      if (activeModules.has("trauma")) {
+        if (!document.getElementById("moi").value) addPrompt("🚑 Ask: Exact Mechanism & Time of Injury", false, "jumpTo('trauma',null,null,'moi')");
+        if (ctx.news.sbp < 90 || ctx.gcs.total < 14) addPrompt("🚁 Physiology Positive: Prepare ATMISTER Pre-Alert for MTC!", true, "document.getElementById('handoverBox').scrollIntoView({behavior:'smooth',block:'center'})");
+      }
+
+      // Mental Health prompts
+      if (activeModules.has("mental")) {
+        if (!ctx.mhOverdose) addPrompt("💊 Ask: Have they taken any tablets, alcohol, or harmed themselves?", true, "jumpTo('mental','mhOverdose','br-mh-sh','mhAgent')");
+        if (!ctx.qMhSuic) addPrompt("🧩 Ask: Any suicidal thoughts, intent, or specific plan?", true, "jumpTo('mental','qMhSuic','br-mh-suic')");
+        if (!document.getElementById("mhConsult").value) addPrompt("📞 Consider: LAS MH Nurse / MHJRC / NHS 111 Option 2", false, "jumpTo('mental',null,null,'mhConsult')");
+      }
+
+      // Non-conveyance safety netting prompt when stable
+      if (activeModules.size > 0 && ctx.news.total <= 2 && ctx.gcs.total === 15 && !document.getElementById("safetyNetGiven").checked) {
+        addPrompt("✅ Stable obs: Tap to log Safety Netting if leaving at home", false, "document.getElementById('safetyNetGiven').checked=true; updateAll();");
+      }
+
+      const dock = document.getElementById("askBubbles");
+      document.getElementById("askCount").textContent = `${prompts.length} Prompt${prompts.length === 1 ? "" : "s"}`;
+      dock.innerHTML = prompts.slice(0, 6).map(p => `
+        <button type="button" class="ask-pill ${p.urgent ? "urgent" : ""}" onclick="${p.onClickJs}">${p.label}</button>
+      `).join("");
     }
 
     showMedInfo();
