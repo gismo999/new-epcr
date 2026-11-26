@@ -734,11 +734,12 @@
               <div class="grid-2" style="margin-bottom:10px;">
                 <div class="field">
                   <label for="fallMob">Post-Fall Mobility / TUG Check</label>
-                  <select id="fallMob" onchange="updateAll()">
-                    <option value="baseline">Mobilising safely at baseline</option>
-                    <option value="reduced">Reduced mobility / needs assistance</option>
-                    <option value="unable">Unable to weight-bear / stand</option>
-                  </select>
+                  <input type="text" id="fallMob" list="dl-fallMob" placeholder="Type or select…" oninput="updateAll()" />
+                  <datalist id="dl-fallMob">
+                    <option value="Mobilising safely at baseline"></option>
+                    <option value="Reduced mobility / needs assistance"></option>
+                    <option value="Unable to weight-bear / stand"></option>
+                  </datalist>
                 </div>
                 <div class="field">
                   <label for="fallLimbSite">Site of Pain / Injury</label>
@@ -785,19 +786,21 @@
               <div class="grid-2" style="margin-bottom:10px;">
                 <div class="field">
                   <label for="lieTime">Estimated Time on Floor</label>
-                  <select id="lieTime" onchange="updateAll()">
-                    <option value="short">&lt; 30 minutes</option>
-                    <option value="mod">30 – 60 minutes</option>
-                    <option value="long">&gt; 1 hour (Long Lie — Rhabdo/AKI Risk)</option>
-                  </select>
+                  <input type="text" id="lieTime" list="dl-lieTime" placeholder="Type or select (e.g. 90 mins)" oninput="updateAll()" />
+                  <datalist id="dl-lieTime">
+                    <option value="< 30 minutes"></option>
+                    <option value="30 – 60 minutes"></option>
+                    <option value="> 1 hour (Long Lie — Rhabdo/AKI Risk)"></option>
+                  </datalist>
                 </div>
                 <div class="field">
                   <label for="fallSkin">Skin / Pressure Area Check</label>
-                  <select id="fallSkin" onchange="updateAll()">
-                    <option value="intact">Skin intact, no pressure marks</option>
-                    <option value="tear">Skin tear / laceration dressed</option>
-                    <option value="pressure">Reddened / bruised pressure areas</option>
-                  </select>
+                  <input type="text" id="fallSkin" list="dl-fallSkin" placeholder="Type or select…" oninput="updateAll()" />
+                  <datalist id="dl-fallSkin">
+                    <option value="Skin intact, no pressure marks"></option>
+                    <option value="Skin tear / laceration dressed"></option>
+                    <option value="Reddened / bruised pressure areas"></option>
+                  </datalist>
                 </div>
               </div>
               <div class="check-grid">
@@ -858,15 +861,15 @@
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="field">
               <label for="moi">Mechanism of Injury (MOI)</label>
-              <select id="moi" onchange="updateAll()">
-                <option value="">Select MOI…</option>
-                <option value="rtc">RTC (High Speed / Pedestrian / Cyclist / Motorcyclist)</option>
-                <option value="fall_height">Fall from Height (&gt;2m / Stairs)</option>
-                <option value="fall_standing">Fall from Standing (Silver Trauma if &ge;65)</option>
-                <option value="assault">Blunt Assault / Sporting Injury</option>
-                <option value="penetrating">Penetrating (Stabbing / GSW)</option>
-                <option value="burns">Thermal / Chemical / Electrical Burns</option>
-              </select>
+              <input type="text" id="moi" list="dl-moi" placeholder="Type or select MOI…" oninput="updateAll()" />
+              <datalist id="dl-moi">
+                <option value="RTC (High Speed / Pedestrian / Cyclist / Motorcyclist)"></option>
+                <option value="Fall from Height (>2m / Stairs)"></option>
+                <option value="Fall from Standing (Silver Trauma if ≥65)"></option>
+                <option value="Blunt Assault / Sporting Injury"></option>
+                <option value="Penetrating (Stabbing / GSW)"></option>
+                <option value="Thermal / Chemical / Electrical Burns"></option>
+              </datalist>
             </div>
             <div class="field">
               <label for="traumaTime">Time of Injury</label>
@@ -1002,11 +1005,19 @@
               <div class="grid-2">
                 <div class="field">
                   <label for="faceSide">Affected Side</label>
-                  <select id="faceSide" onchange="updateAll()"><option>Left-sided droop</option><option>Right-sided droop</option></select>
+                  <input type="text" id="faceSide" list="dl-faceSide" placeholder="Type or select…" oninput="updateAll()" />
+                  <datalist id="dl-faceSide">
+                    <option value="Left-sided droop"></option>
+                    <option value="Right-sided droop"></option>
+                  </datalist>
                 </div>
                 <div class="field">
                   <label for="faceNew">New vs Pre-existing?</label>
-                  <select id="faceNew" onchange="updateAll()"><option>Acute / New onset</option><option>Known pre-existing (old stroke/Bell's)</option></select>
+                  <input type="text" id="faceNew" list="dl-faceNew" placeholder="Type or select…" oninput="updateAll()" />
+                  <datalist id="dl-faceNew">
+                    <option value="Acute / New onset"></option>
+                    <option value="Known pre-existing (old stroke/Bell's)"></option>
+                  </datalist>
                 </div>
               </div>
             </div>
@@ -1025,11 +1036,21 @@
               <div class="grid-2">
                 <div class="field">
                   <label for="armSide">Affected Limb(s)</label>
-                  <select id="armSide" onchange="updateAll()"><option>Left arm</option><option>Right arm</option><option>Left arm &amp; leg</option><option>Right arm &amp; leg</option></select>
+                  <input type="text" id="armSide" list="dl-armSide" placeholder="Type or select…" oninput="updateAll()" />
+                  <datalist id="dl-armSide">
+                    <option value="Left arm"></option>
+                    <option value="Right arm"></option>
+                    <option value="Left arm &amp; leg"></option>
+                    <option value="Right arm &amp; leg"></option>
+                  </datalist>
                 </div>
                 <div class="field">
                   <label for="armSeverity">Severity</label>
-                  <select id="armSeverity" onchange="updateAll()"><option>Pronator drift / partial weakness</option><option>Complete paralysis (0/5 power)</option></select>
+                  <input type="text" id="armSeverity" list="dl-armSeverity" placeholder="Type or select…" oninput="updateAll()" />
+                  <datalist id="dl-armSeverity">
+                    <option value="Pronator drift / partial weakness"></option>
+                    <option value="Complete paralysis (0/5 power)"></option>
+                  </datalist>
                 </div>
               </div>
             </div>
@@ -1047,12 +1068,13 @@
             <div class="branch-content">
               <div class="field">
                 <label for="speechType">Speech Abnormality</label>
-                <select id="speechType" onchange="updateAll()">
-                  <option>Slurred speech (Dysarthria)</option>
-                  <option>Word-finding difficulty (Expressive dysphasia)</option>
-                  <option>Unable to understand commands (Receptive dysphasia)</option>
-                  <option>Mute / Global aphasia</option>
-                </select>
+                <input type="text" id="speechType" list="dl-speechType" placeholder="Type or select…" oninput="updateAll()" />
+                <datalist id="dl-speechType">
+                  <option value="Slurred speech (Dysarthria)"></option>
+                  <option value="Word-finding difficulty (Expressive dysphasia)"></option>
+                  <option value="Unable to understand commands (Receptive dysphasia)"></option>
+                  <option value="Mute / Global aphasia"></option>
+                </datalist>
               </div>
             </div>
           </div>
@@ -1104,22 +1126,24 @@
               </select>
             </div>
             <div class="field">
-              <label for="onsetHours">Hours Since Onset / Last Known Well</label>
-              <select id="onsetHours" onchange="updateAll()">
-                <option value="lt4.5">&lt; 4.5 hours (Thrombolysis Window)</option>
-                <option value="4.5to24">4.5 – 24 hours (Extended / Thrombectomy)</option>
-                <option value="gt24">&gt; 24 hours</option>
-                <option value="wakeup">Wake-up / Unknown Onset</option>
-              </select>
+              <label for="onsetHours">Time Since Onset / Last Known Well</label>
+              <input type="text" id="onsetHours" list="dl-onsetHours" placeholder="Type exact time or select…" oninput="updateAll()" />
+              <datalist id="dl-onsetHours">
+                <option value="< 4.5 hours (Thrombolysis Window)"></option>
+                <option value="4.5 – 24 hours (Extended / Thrombectomy)"></option>
+                <option value="> 24 hours"></option>
+                <option value="Wake-up / Unknown Onset"></option>
+              </datalist>
             </div>
             <div class="field">
               <label for="strokeConsult">LAS Stroke Consult Outcome</label>
-              <select id="strokeConsult" onchange="updateAll()">
-                <option value="pending">Not Yet Contacted</option>
-                <option value="hasu">Accepted — Direct HASU Conveyance</option>
-                <option value="tia_clinic">Accepted — Rapid-Access TIA Clinic (&lt;24h)</option>
-                <option value="local_ed">Directed to Local ED</option>
-              </select>
+              <input type="text" id="strokeConsult" list="dl-strokeConsult" placeholder="Type Dr name/plan or select…" oninput="updateAll()" />
+              <datalist id="dl-strokeConsult">
+                <option value="Not Yet Contacted"></option>
+                <option value="Accepted — Direct HASU Conveyance"></option>
+                <option value="Accepted — Rapid-Access TIA Clinic (<24h)"></option>
+                <option value="Directed to Local ED"></option>
+              </datalist>
             </div>
           </div>
           <div id="strokeAlert"></div>
@@ -1149,40 +1173,44 @@
               <div class="grid-3" style="margin-bottom:10px;">
                 <div class="field">
                   <label for="socSite"><strong>S</strong>ite</label>
-                  <select id="socSite" onchange="updateAll()">
-                    <option>Central / Retrosternal</option>
-                    <option>Left-sided chest</option>
-                    <option>Right-sided chest</option>
-                    <option>Epigastric</option>
-                    <option>Diffuse / Non-specific</option>
-                  </select>
+                  <input type="text" id="socSite" list="dl-socSite" placeholder="Type or select site…" oninput="updateAll()" />
+                  <datalist id="dl-socSite">
+                    <option value="Central / Retrosternal"></option>
+                    <option value="Left-sided chest"></option>
+                    <option value="Right-sided chest"></option>
+                    <option value="Epigastric"></option>
+                    <option value="Diffuse / Non-specific"></option>
+                  </datalist>
                 </div>
                 <div class="field">
                   <label for="socOnset"><strong>O</strong>nset</label>
-                  <select id="socOnset" onchange="updateAll()">
-                    <option>Sudden at rest</option>
-                    <option>Sudden on exertion</option>
-                    <option>Gradual onset</option>
-                  </select>
+                  <input type="text" id="socOnset" list="dl-socOnset" placeholder="Type or select onset…" oninput="updateAll()" />
+                  <datalist id="dl-socOnset">
+                    <option value="Sudden at rest"></option>
+                    <option value="Sudden on exertion"></option>
+                    <option value="Gradual onset"></option>
+                  </datalist>
                 </div>
                 <div class="field">
                   <label for="painChar"><strong>C</strong>haracter</label>
-                  <select id="painChar" onchange="updateAll()">
-                    <option value="crushing">Heavy / Crushing / Tight</option>
-                    <option value="tearing">Sudden Tearing / Ripping</option>
-                    <option value="pleuritic">Sharp / Pleuritic</option>
-                    <option value="burning">Burning / Indigestion-like</option>
-                    <option value="reproducible">Reproducible / Musculoskeletal</option>
-                  </select>
+                  <input type="text" id="painChar" list="dl-painChar" placeholder="Type or select character…" oninput="updateAll()" />
+                  <datalist id="dl-painChar">
+                    <option value="Heavy / Crushing / Tight"></option>
+                    <option value="Sudden Tearing / Ripping"></option>
+                    <option value="Sharp / Pleuritic"></option>
+                    <option value="Burning / Indigestion-like"></option>
+                    <option value="Reproducible / Musculoskeletal"></option>
+                  </datalist>
                 </div>
                 <div class="field">
                   <label for="painRad"><strong>R</strong>adiation</label>
-                  <select id="painRad" onchange="updateAll()">
-                    <option value="none">No radiation</option>
-                    <option value="arm_jaw">Left/Right Arm, Jaw, or Neck</option>
-                    <option value="back">Interscapular / Upper Back</option>
-                    <option value="epigastric">Epigastrium</option>
-                  </select>
+                  <input type="text" id="painRad" list="dl-painRad" placeholder="Type or select radiation…" oninput="updateAll()" />
+                  <datalist id="dl-painRad">
+                    <option value="No radiation"></option>
+                    <option value="Left/Right Arm, Jaw, or Neck"></option>
+                    <option value="Interscapular / Upper Back"></option>
+                    <option value="Epigastrium"></option>
+                  </datalist>
                 </div>
                 <div class="field">
                   <label for="socTiming"><strong>T</strong>iming / Duration</label>
@@ -1190,7 +1218,17 @@
                 </div>
                 <div class="field">
                   <label for="socSeverity"><strong>S</strong>everity (0–10)</label>
-                  <input type="number" id="socSeverity" min="0" max="10" value="7" oninput="updateAll()" />
+                  <input type="text" id="socSeverity" placeholder="e.g. 8/10 (was 9/10)" oninput="updateAll()" />
+                </div>
+              </div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <div class="field">
+                  <label for="socAssocText"><strong>A</strong>ssociated Symptoms (Free Text)</label>
+                  <input type="text" id="socAssocText" placeholder="e.g. Clammy, nausea, mild SOB" oninput="updateAll()" />
+                </div>
+                <div class="field">
+                  <label for="socExacText"><strong>E</strong>xacerbating / Relieving Factors (Free Text)</label>
+                  <input type="text" id="socExacText" placeholder="e.g. Worse walking, eased slightly with GTN" oninput="updateAll()" />
                 </div>
               </div>
               <div class="sub-heading"><strong>A</strong>ssociated Symptoms &amp; <strong>E</strong>xacerbating / Relieving Factors</div>
@@ -1216,13 +1254,14 @@
               <div class="grid-2">
                 <div class="field">
                   <label for="ecgFinding">12-Lead ECG Finding</label>
-                  <select id="ecgFinding" onchange="updateAll()">
-                    <option value="normal">Normal Sinus Rhythm (No acute ischaemia)</option>
-                    <option value="stemi">STEMI Criteria (ST Elevation / Posterior MI) → HAC/PPCI!</option>
-                    <option value="nstemi">ST Depression / T-Wave Inversion (NSTEMI / Ischaemia)</option>
-                    <option value="lbbb">New LBBB with Cardiac Symptoms → HAC/PPCI!</option>
-                    <option value="af">Fast AF / SVT / Heart Block / Arrhythmia</option>
-                  </select>
+                  <input type="text" id="ecgFinding" list="dl-ecgFinding" placeholder="Type ECG findings or select…" oninput="updateAll()" />
+                  <datalist id="dl-ecgFinding">
+                    <option value="Normal Sinus Rhythm (No acute ischaemia)"></option>
+                    <option value="STEMI Criteria (ST Elevation / Posterior MI) → HAC/PPCI!"></option>
+                    <option value="ST Depression / T-Wave Inversion (NSTEMI / Ischaemia)"></option>
+                    <option value="New LBBB with Cardiac Symptoms → HAC/PPCI!"></option>
+                    <option value="Fast AF / SVT / Heart Block / Arrhythmia"></option>
+                  </datalist>
                 </div>
                 <div class="field" style="justify-content:end;">
                   <label class="check-item"><input type="checkbox" id="ecgTransmitted" onchange="updateAll()"> ECG Transmitted / Serial ECGs Recorded</label>
@@ -1292,20 +1331,22 @@
               <div class="grid-2" style="margin-bottom:10px;">
                 <div class="field">
                   <label for="respSpeech">Speech Capability</label>
-                  <select id="respSpeech" onchange="updateAll()">
-                    <option value="full">Full Sentences</option>
-                    <option value="short">Short Phrases / Accessory Muscles / Tripoding</option>
-                    <option value="words">Single Words / Exhaustion / Silent Chest (Life-Threatening)</option>
-                  </select>
+                  <input type="text" id="respSpeech" list="dl-respSpeech" placeholder="Type or select…" oninput="updateAll()" />
+                  <datalist id="dl-respSpeech">
+                    <option value="Full Sentences"></option>
+                    <option value="Short Phrases / Accessory Muscles / Tripoding"></option>
+                    <option value="Single Words / Exhaustion / Silent Chest (Life-Threatening)"></option>
+                  </datalist>
                 </div>
                 <div class="field">
                   <label for="respHx">Respiratory Context</label>
-                  <select id="respHx" onchange="updateAll()">
-                    <option value="none">No chronic lung history reported</option>
-                    <option value="asthma">Asthma Exacerbation</option>
-                    <option value="copd">COPD Exacerbation (Target SpO2 88–92%)</option>
-                    <option value="hf">Heart Failure / LVF</option>
-                  </select>
+                  <input type="text" id="respHx" list="dl-respHx" placeholder="Type or select…" oninput="updateAll()" />
+                  <datalist id="dl-respHx">
+                    <option value="No chronic lung history reported"></option>
+                    <option value="Asthma Exacerbation"></option>
+                    <option value="COPD Exacerbation (Target SpO2 88–92%)"></option>
+                    <option value="Heart Failure / LVF"></option>
+                  </datalist>
                 </div>
               </div>
               <div class="check-grid">
@@ -1327,12 +1368,13 @@
             <div class="branch-content">
               <div class="field">
                 <label for="auscultation">Auscultation Finding</label>
-                <select id="auscultation" onchange="updateAll()">
-                  <option value="wheeze">Widespread Expiratory Wheeze (Asthma / COPD)</option>
-                  <option value="bibasal">Bibasal Crackles / Crepitations (LVF / Pulmonary Oedema)</option>
-                  <option value="focal">Focal Crackles / Bronchial Breathing (Pneumonia)</option>
-                  <option value="unilateral">Reduced / Absent Unilateral Air Entry (Pneumothorax!)</option>
-                </select>
+                <input type="text" id="auscultation" list="dl-auscultation" placeholder="Type chest sounds or select…" oninput="updateAll()" />
+                <datalist id="dl-auscultation">
+                  <option value="Widespread Expiratory Wheeze (Asthma / COPD)"></option>
+                  <option value="Bibasal Crackles / Crepitations (LVF / Pulmonary Oedema)"></option>
+                  <option value="Focal Crackles / Bronchial Breathing (Pneumonia)"></option>
+                  <option value="Reduced / Absent Unilateral Air Entry (Pneumothorax!)"></option>
+                </datalist>
               </div>
             </div>
           </div>
@@ -1488,14 +1530,15 @@
             </div>
             <div class="field">
               <label for="mhConsult">LAS MH Pathway / Consult</label>
-              <select id="mhConsult" onchange="updateAll()">
-                <option value="none">Not yet consulted</option>
-                <option value="mh_hub">LAS Control Room MH Nurse</option>
-                <option value="mhjrc">Mental Health Joint Response Car (MHJRC)</option>
-                <option value="crisis111">Local Crisis Team / NHS 111 Option 2</option>
-                <option value="hbpos">Conveying to HBPoS (s136)</option>
-                <option value="ed_med">Conveying to ED (Medical Clearance)</option>
-              </select>
+              <input type="text" id="mhConsult" list="dl-mhConsult" placeholder="Type consult notes or select…" oninput="updateAll()" />
+              <datalist id="dl-mhConsult">
+                <option value="Not yet consulted"></option>
+                <option value="LAS Control Room MH Nurse"></option>
+                <option value="Mental Health Joint Response Car (MHJRC)"></option>
+                <option value="Local Crisis Team / NHS 111 Option 2"></option>
+                <option value="Conveying to HBPoS (s136)"></option>
+                <option value="Conveying to ED (Medical Clearance)"></option>
+              </datalist>
             </div>
           </div>
           <div id="mhAlert"></div>
@@ -1752,10 +1795,12 @@
       const gcs = getGCS().total;
       const warns = [];
       if (key === "gtn" && sbp < 90) warns.push("CONTRAINDICATION: Systolic BP < 90 mmHg — Do NOT give GTN!");
-      if (key === "aspirin" && activeModules.has("chest") && ((document.getElementById("qCpPain").checked && document.getElementById("painChar").value === "tearing") || (document.getElementById("qCpRed").checked && document.getElementById("cpBpDiff").checked))) {
+      const charLow = (document.getElementById("painChar").value || "").toLowerCase();
+      if (key === "aspirin" && activeModules.has("chest") && ((document.getElementById("qCpPain").checked && (charLow.includes("tear") || charLow.includes("rip"))) || (document.getElementById("qCpRed").checked && document.getElementById("cpBpDiff").checked))) {
         warns.push("CAUTION: Suspected Aortic Dissection red flags — WITHHOLD Aspirin!");
       }
-      if (key === "entonox" && (gcs < 14 || (activeModules.has("breathing") && document.getElementById("qRpAusc").checked && document.getElementById("auscultation").value === "unilateral"))) {
+      const auscLow = (document.getElementById("auscultation").value || "").toLowerCase();
+      if (key === "entonox" && (gcs < 14 || (activeModules.has("breathing") && document.getElementById("qRpAusc").checked && (auscLow.includes("unilateral") || auscLow.includes("pneumothorax") || auscLow.includes("absent"))))) {
         warns.push("CONTRAINDICATION: Reduced GCS or suspected pneumothorax — Do NOT give Entonox!");
       }
       if (key === "ibuprofen" && document.getElementById("anticoag").checked) warns.push("CAUTION: Anticoagulant use flagged — Avoid Ibuprofen (GI bleed risk).");
@@ -1839,10 +1884,12 @@
       const fallHeadLOC = qFallHead && document.getElementById("fallHeadLOC").checked;
       const fallHip = qFallMsk && document.getElementById("fallHipPain").checked;
       const fallNeck = qFallMsk && document.getElementById("fallNeckPain").checked;
-      const fallMob = qFallMsk ? document.getElementById("fallMob").value : "baseline";
+      const fallMobRaw = qFallMsk ? (document.getElementById("fallMob").value || "").toLowerCase() : "baseline";
+      const fallMob = fallMobRaw.includes("unable") || fallMobRaw.includes("non-weight") ? "unable" : (fallMobRaw.includes("reduced") || fallMobRaw.includes("assist") ? "reduced" : "baseline");
       const fallLOC = qFallMed && document.getElementById("fallLOC").checked;
       const fallPostural = qFallMed && document.getElementById("fallPostural").checked;
-      const lieTime = qFallLie ? document.getElementById("lieTime").value : "short";
+      const lieRaw = qFallLie ? (document.getElementById("lieTime").value || "").toLowerCase() : "short";
+      const lieTime = (lieRaw.includes("> 1") || lieRaw.includes("long") || lieRaw.includes("hour") || lieRaw.includes("hr")) ? "long" : "short";
       const fallHomeUnsafe = qFallLie && document.getElementById("fallHomeUnsafe").checked;
       const spictCount = qFallSpict ? document.querySelectorAll(".spict-check:checked").length : 0;
       const cfs = qFallSpict ? (parseInt(document.getElementById("cfsScore").value, 10) || 1) : 1;
@@ -1945,8 +1992,10 @@
       const qCpPalp = document.getElementById("qCpPalp").checked;
       const qCpRed = document.getElementById("qCpRed").checked;
 
-      const ecg = qCpEcg ? document.getElementById("ecgFinding").value : "none";
-      const painChar = qCpPain ? document.getElementById("painChar").value : "none";
+      const ecgRaw = qCpEcg ? (document.getElementById("ecgFinding").value || "").toLowerCase() : "";
+      const ecg = !qCpEcg ? "none" : (ecgRaw.includes("stemi") || ecgRaw.includes("elevation") ? "stemi" : ecgRaw.includes("lbbb") ? "lbbb" : (ecgRaw.includes("nstemi") || ecgRaw.includes("depression") || ecgRaw.includes("inversion")) ? "nstemi" : (ecgRaw.includes("af") || ecgRaw.includes("svt") || ecgRaw.includes("arrhythmia") || ecgRaw.includes("block")) ? "af" : "normal");
+      const painCharRaw = qCpPain ? (document.getElementById("painChar").value || "").toLowerCase() : "";
+      const painChar = !qCpPain ? "none" : ((painCharRaw.includes("tear") || painCharRaw.includes("rip")) ? "tearing" : (painCharRaw.includes("crush") || painCharRaw.includes("heavy") || painCharRaw.includes("tight")) ? "crushing" : (painCharRaw.includes("pleuritic") || painCharRaw.includes("sharp")) ? "pleuritic" : (painCharRaw.includes("reproduc") || painCharRaw.includes("msk") || painCharRaw.includes("musculo")) ? "reproducible" : "other");
       const cpAutonomic = qCpPain && document.getElementById("cpAutonomic").checked;
       const cpPositional = qCpPain && document.getElementById("cpPositional").checked;
       const cpBpDiff = qCpRed && document.getElementById("cpBpDiff").checked;
@@ -1974,11 +2023,14 @@
       const qRpLvf = document.getElementById("qRpLvf").checked;
       const respAnaph = document.getElementById("respAnaph").checked;
 
-      const respSpeech = qRpWob ? document.getElementById("respSpeech").value : "full";
-      const respHx = qRpWob ? document.getElementById("respHx").value : "none";
+      const respSpeechRaw = qRpWob ? (document.getElementById("respSpeech").value || "").toLowerCase() : "";
+      const respSpeech = !qRpWob ? "full" : ((respSpeechRaw.includes("single") || respSpeechRaw.includes("word") || respSpeechRaw.includes("exhaust") || respSpeechRaw.includes("silent")) ? "words" : (respSpeechRaw.includes("short") || respSpeechRaw.includes("tripod") || respSpeechRaw.includes("accessory")) ? "short" : "full");
+      const respHxRaw = qRpWob ? (document.getElementById("respHx").value || "").toLowerCase() : "";
+      const respHx = respHxRaw.includes("copd") ? "copd" : respHxRaw.includes("asthma") ? "asthma" : (respHxRaw.includes("lvf") || respHxRaw.includes("heart")) ? "hf" : "none";
       const respSilent = qRpWob && document.getElementById("respSilent").checked;
       const respStridor = qRpWob && document.getElementById("respStridor").checked;
-      const ausc = qRpAusc ? document.getElementById("auscultation").value : "clear";
+      const auscRaw = qRpAusc ? (document.getElementById("auscultation").value || "").toLowerCase() : "";
+      const ausc = !qRpAusc ? "clear" : ((auscRaw.includes("unilateral") || auscRaw.includes("pneumothorax") || auscRaw.includes("absent")) ? "unilateral" : (auscRaw.includes("bibasal") || auscRaw.includes("lvf") || auscRaw.includes("oedema")) ? "bibasal" : (auscRaw.includes("focal") || auscRaw.includes("pneumonia") || auscRaw.includes("bronchial")) ? "focal" : auscRaw.includes("wheeze") ? "wheeze" : "abnormal");
       const respSputum = qRpInf && document.getElementById("respSputum").checked;
       const respOrthopnoea = qRpLvf && document.getElementById("respOrthopnoea").checked;
 
@@ -2356,11 +2408,13 @@
           if (document.getElementById("cpExertion").checked) assoc.push("exertional/GTN-responsive");
           if (document.getElementById("cpPositional").checked) assoc.push("positional/pericarditic");
           if (document.getElementById("cpTender").checked) assoc.push("reproducible on palpation");
-          pos.push(`Chest Pain (SOCRATES): Site=${document.getElementById("socSite").value}; Onset=${document.getElementById("socOnset").value}; Char=${document.getElementById("painChar").value}; Rad=${document.getElementById("painRad").value}; Timing=${document.getElementById("socTiming").value || "N/S"}; Sev=${document.getElementById("socSeverity").value}/10${assoc.length ? "; Features=" + assoc.join(", ") : ""}`);
+          const aText = document.getElementById("socAssocText").value.trim();
+          const eText = document.getElementById("socExacText").value.trim();
+          pos.push(`Chest Pain (SOCRATES): Site=${document.getElementById("socSite").value || "N/S"}; Onset=${document.getElementById("socOnset").value || "N/S"}; Char=${document.getElementById("painChar").value || "N/S"}; Rad=${document.getElementById("painRad").value || "N/S"}; Assoc=${[aText, ...assoc].filter(Boolean).join(", ") || "N/S"}; Timing=${document.getElementById("socTiming").value || "N/S"}; Exac/Rel=${eText || "N/S"}; Sev=${document.getElementById("socSeverity").value || "N/S"}`);
         } else neg.push("No chest pain reported");
 
         if (document.getElementById("qCpEcg").checked) {
-          const ecgTxt = document.getElementById("ecgFinding").options[document.getElementById("ecgFinding").selectedIndex].text;
+          const ecgTxt = document.getElementById("ecgFinding").value || "Recorded";
           pos.push(`12-Lead ECG: ${ecgTxt}${document.getElementById("ecgTransmitted").checked ? " (Transmitted/Serial)" : ""}`);
         } else neg.push("12-Lead ECG not performed");
 
@@ -2389,7 +2443,7 @@
         } else neg.push("Speaking in full sentences; normal work of breathing; no stridor");
 
         if (document.getElementById("qRpAusc").checked) {
-          pos.push(`Resp Auscultation: ${document.getElementById("auscultation").options[document.getElementById("auscultation").selectedIndex].text}`);
+          pos.push(`Resp Auscultation: ${document.getElementById("auscultation").value || "Abnormal"}`);
         } else neg.push("Chest clear with equal bilateral air entry (no wheeze/crackles)");
 
         if (document.getElementById("qRpInf").checked) {
@@ -2461,6 +2515,8 @@
       const medsGiven = loggedMeds.length ? loggedMeds.map(m => `  - ${m.time}: ${m.name} (${m.dose})`).join("\n") : "  - None administered";
       const topDdx = ddx.slice(0, 3).map(d => d.name).join("; ") || "Under assessment";
 
+      const safetyNetLine = document.getElementById("safetyNetGiven").checked ? "\n- Safety Netting: Verbal & written worsening advice given" : "";
+
       const text = `${header}
 Ref: ${cad} | Age/Sex: ${age} ${sex} | UCP: ${document.getElementById("ucpStatus").options[document.getElementById("ucpStatus").selectedIndex].text}
 PC/HPC: ${pc}
@@ -2483,9 +2539,8 @@ WORKING / DIFFERENTIAL DIAGNOSES:
 EMT / AAP MEDICATIONS GIVEN:
 ${medsGiven}
 
-DISPOSITION & SAFETY NETTING:
-- Pathway: ${dispTitle}${chub ? `\n- CHUB/Consult: ${chub}` : ""}
-- Safety Netting: ${document.getElementById("safetyNetGiven").checked ? "Verbal & written worsening advice given" : "Pending"}`;
+DISPOSITION:
+- Pathway: ${dispTitle}${chub ? `\n- CHUB/Consult: ${chub}` : ""}${safetyNetLine}`;
 
       document.getElementById("handoverBox").textContent = text;
     }
@@ -2563,7 +2618,7 @@ DISPOSITION & SAFETY NETTING:
         document.getElementById("pcText").value = "29M motorcyclist vs car at ~40mph. Open right tibial fracture, pale/clammy.";
         document.getElementById("gcsE").value = "3"; document.getElementById("gcsV").value = "4"; document.getElementById("gcsM").value = "6";
         document.getElementById("acvpu").value = "C"; document.getElementById("rr").value = "26"; document.getElementById("sbp").value = "84"; document.getElementById("hr").value = "128";
-        document.getElementById("moi").value = "rtc";
+        document.getElementById("moi").value = "RTC (High Speed / Pedestrian / Cyclist / Motorcyclist)";
         document.getElementById("canSit").checked = false; document.getElementById("noMonitoring").checked = false;
         setModules(["trauma"]);
         openBranch("qTrLimb", "br-tr-limb");
@@ -2573,17 +2628,19 @@ DISPOSITION & SAFETY NETTING:
         document.getElementById("ptAge").value = "68"; document.getElementById("ptSex").value = "Male";
         document.getElementById("pcText").value = "68M sudden onset left facial droop, left arm drift, slurred speech 50 mins ago.";
         document.getElementById("sbp").value = "168";
+        document.getElementById("onsetHours").value = "< 4.5 hours (Thrombolysis Window)";
         setModules(["stroke"]);
-        openBranch("fastFace", "br-st-face");
-        openBranch("fastArm", "br-st-arm");
-        openBranch("fastSpeech", "br-st-speech");
+        openBranch("fastFace", "br-st-face"); document.getElementById("faceSide").value = "Left-sided droop"; document.getElementById("faceNew").value = "Acute / New onset";
+        openBranch("fastArm", "br-st-arm"); document.getElementById("armSide").value = "Left arm"; document.getElementById("armSeverity").value = "Pronator drift / partial weakness";
+        openBranch("fastSpeech", "br-st-speech"); document.getElementById("speechType").value = "Slurred speech (Dysarthria)";
       } else if (type === "tia") {
         document.getElementById("cadRef").value = "DEMO-TIA-04";
         document.getElementById("ptAge").value = "64"; document.getElementById("ptSex").value = "Female";
         document.getElementById("pcText").value = "64F 15 mins of slurred speech 2 hours ago, completely resolved on arrival.";
         document.getElementById("strokeStatus").value = "resolved";
+        document.getElementById("onsetHours").value = "< 4.5 hours (Thrombolysis Window)";
         setModules(["stroke"]);
-        openBranch("fastSpeech", "br-st-speech");
+        openBranch("fastSpeech", "br-st-speech"); document.getElementById("speechType").value = "Slurred speech (Dysarthria)";
       } else if (type === "chest") {
         document.getElementById("cadRef").value = "DEMO-PPCI-05";
         document.getElementById("ptAge").value = "59"; document.getElementById("ptSex").value = "Male";
@@ -2591,13 +2648,15 @@ DISPOSITION & SAFETY NETTING:
         document.getElementById("hr").value = "102"; document.getElementById("sbp").value = "138"; document.getElementById("painScore").value = "8";
         setModules(["chest"]);
         openBranch("qCpPain", "br-cp-pain");
-        document.getElementById("painChar").value = "crushing";
-        document.getElementById("painRad").value = "arm_jaw";
+        document.getElementById("socSite").value = "Central / Retrosternal";
+        document.getElementById("socOnset").value = "Sudden at rest";
+        document.getElementById("painChar").value = "Heavy / Crushing / Tight";
+        document.getElementById("painRad").value = "Left/Right Arm, Jaw, or Neck";
         document.getElementById("socTiming").value = "Constant 40 mins";
-        document.getElementById("socSeverity").value = "8";
+        document.getElementById("socSeverity").value = "8/10";
         document.getElementById("cpAutonomic").checked = true;
         openBranch("qCpEcg", "br-cp-ecg");
-        document.getElementById("ecgFinding").value = "stemi";
+        document.getElementById("ecgFinding").value = "STEMI Criteria (ST Elevation / Posterior MI) → HAC/PPCI!";
       } else if (type === "asthma") {
         document.getElementById("cadRef").value = "DEMO-RESP-06";
         document.getElementById("ptAge").value = "24"; document.getElementById("ptSex").value = "Female";
@@ -2605,10 +2664,10 @@ DISPOSITION & SAFETY NETTING:
         document.getElementById("rr").value = "28"; document.getElementById("spo2").value = "91"; document.getElementById("hr").value = "122";
         setModules(["breathing"]);
         openBranch("qRpWob", "br-rp-wob");
-        document.getElementById("respSpeech").value = "short";
-        document.getElementById("respHx").value = "asthma";
+        document.getElementById("respSpeech").value = "Short Phrases / Accessory Muscles / Tripoding";
+        document.getElementById("respHx").value = "Asthma Exacerbation";
         openBranch("qRpAusc", "br-rp-ausc");
-        document.getElementById("auscultation").value = "wheeze";
+        document.getElementById("auscultation").value = "Widespread Expiratory Wheeze (Asthma / COPD)";
       } else if (type === "mh") {
         document.getElementById("cadRef").value = "DEMO-MH-07";
         document.getElementById("ptAge").value = "34"; document.getElementById("ptSex").value = "Male";
@@ -2617,13 +2676,13 @@ DISPOSITION & SAFETY NETTING:
         openBranch("qMhSuic", "br-mh-suic");
         document.getElementById("mhIdeation").checked = true;
         document.getElementById("mhProtective").checked = true;
-        document.getElementById("mhConsult").value = "crisis111";
+        document.getElementById("mhConsult").value = "Local Crisis Team / NHS 111 Option 2";
       } else if (type === "taxi") {
         document.getElementById("cadRef").value = "DEMO-TAXI-08";
         document.getElementById("ptAge").value = "38"; document.getElementById("ptSex").value = "Male";
         document.getElementById("pcText").value = "38M tripped playing football, isolated swollen painful right wrist (closed, NV intact).";
         document.getElementById("painScore").value = "4";
-        document.getElementById("moi").value = "assault";
+        document.getElementById("moi").value = "Blunt Assault / Sporting Injury";
         setModules(["trauma"]);
         openBranch("qTrLimb", "br-tr-limb");
         document.getElementById("trClosedFx").checked = true;
