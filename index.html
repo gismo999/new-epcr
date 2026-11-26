@@ -797,7 +797,7 @@
         <button class="btn btn-light" onclick="copyNarrative()">📝 Copy Narrative</button>
         <button class="btn btn-light" onclick="copyHandover()">📋 Copy Full</button>
         <button class="btn btn-light" onclick="window.print()">🖨️ PDF</button>
-        <button class="btn btn-yellow" onclick="resetForm()">↺ New Job</button>
+        <button class="btn btn-yellow" onclick="resetForm()">✨ New ePCR</button>
       </div>
     </div>
   </header>
@@ -3260,13 +3260,18 @@ DISPOSITION:
     // RESET & DEMOS
     // =========================================================================
     function resetForm(silent = false) {
-      document.querySelectorAll("input[type='text'], textarea").forEach(el => el.value = "");
+      // 1. Clear all text, number, and textarea inputs
+      document.querySelectorAll("input[type='text'], input[type='number'], textarea").forEach(el => el.value = "");
+
+      // 2. Uncheck all checkboxes & collapse every progressive branch cleanly
       document.querySelectorAll("input[type='checkbox']").forEach(el => el.checked = false);
       document.querySelectorAll(".branch-block").forEach(b => {
         b.classList.remove("open");
         const lbl = document.getElementById("lbl-" + b.id);
         if (lbl && lbl.dataset.neg) lbl.textContent = lbl.dataset.neg;
       });
+
+      // 3. Restore clean baseline defaults for a brand-new patient
       document.getElementById("canSit").checked = true;
       document.getElementById("noMonitoring").checked = true;
       document.getElementById("hasSupport").checked = true;
@@ -3290,23 +3295,38 @@ DISPOSITION:
       document.getElementById("bm").value = "5.6";
       document.getElementById("painScore").value = "0";
       document.getElementById("capRefill").value = "normal";
+      document.getElementById("cfsScore").value = "5";
+      document.getElementById("strokeStatus").value = "active";
       document.getElementById("mcaStage1").value = "no";
       document.getElementById("mcaOutcome").value = "has";
       document.getElementById("finalDisp").value = "auto";
-      const toast = document.getElementById("autoToast");
-      if (toast) toast.classList.remove("show");
+      document.getElementById("etaInput").value = "10 mins";
+      document.getElementById("medSelect").value = "o2";
 
+      // 4. Close modals, flip-card, prompt drawer, and clear all logs/arrays
+      closePreAlertModal();
+      flipBack();
+      closePromptDrawer();
+      answeredPrompts.clear();
       loggedMeds = [];
       obsSnapshots = [];
-      renderObsTrend();
-      answeredPrompts.clear();
-      openPromptId = null;
-      const drw = document.getElementById("askDrawer");
-      if (drw) { drw.classList.remove("open"); drw.innerHTML = ""; }
       renderMedsTable();
+      renderObsTrend();
+      showMedInfo();
+
+      // 5. Close all incident-specific modules (keeping only clean core Breathing/Cardiac/Neuro ready)
       setModules([]);
+
+      // 6. Wipe saved localStorage draft so old incident never returns
       try { localStorage.removeItem("las_epcr_draft_v1"); } catch (e) {}
-      if (!silent) updateAll();
+
+      if (!silent) {
+        updateAll();
+        showAutoToast("✨ New blank ePCR created — previous incident cleared");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        const pc = document.getElementById("pcText");
+        if (pc) setTimeout(() => pc.focus(), 300);
+      }
     }
 
     function openBranch(checkboxId, branchId) {
