@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAS EMT / AAP Clinical ePCR &amp; JRCALC Decision Support</title>
+  <style>
+    :root {
+      --nhs-green: #006747;
+      --nhs-green-dark: #004d35;
+      --nhs-green-light: #e6f4ef;
+      --nhs-blue: #005eb8;
+      --nhs-blue-light: #e8f1fa;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fca5a5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --green-border: #86efac;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --purple-border: #c4b5fd;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--nhs-green-dark), var(--nhs-green));
+      color: #fff;
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    .topbar-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: #ffd100;
+      color: #003d29;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+    }
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .brand p {
+      font-size: 12px;
+      opacity: 0.88;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
+    .btn-light:hover { background: rgba(255,255,255,0.26); }
+    .btn-yellow { background: #ffd100; color: #003d29; }
+    .btn-yellow:hover { background: #facc15; }
+    .btn-primary { background: var(--nhs-green); color: #fff; }
+    .btn-primary:hover { background: var(--nhs-green-dark); }
+    .btn-blue { background: var(--nhs-blue); color: #fff; }
+    .btn-blue:hover { background: #004c96; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    /* Disclaimer Banner */
+    .disclaimer {
+      background: #fef3c7;
+      border-bottom: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 7px 20px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* Demo Scenario Bar */
+    .scenario-bar {
+      max-width: 1560px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .scenario-bar span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .chip-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--nhs-green); color: var(--nhs-green); background: var(--nhs-green-light); }
+
+    /* Main Layout */
+    .layout {
+      max-width: 1560px;
+      margin: 14px auto 40px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static !important; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-badge {
+      background: var(--nhs-green);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .card-body { padding: 16px; }
+
+    /* Form Controls */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    input[type="text"], input[type="number"], input[type="time"], input[type="datetime-local"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--nhs-green);
+      box-shadow: 0 0 0 3px rgba(0, 103, 71, 0.14);
+    }
+    textarea { resize: vertical; min-height: 64px; }
+
+    /* Checkboxes & Radio Pills */
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      font-size: 13px;
+    }
+    .check-item:hover { background: #f8fafc; border-color: var(--border); }
+    .check-item input { margin-top: 2px; accent-color: var(--nhs-green); width: 15px; height: 15px; flex-shrink: 0; }
+    .check-item.red-flag { border-left: 3px solid var(--red); }
+    .check-item.red-flag:has(input:checked) { background: var(--red-bg); border-color: var(--red-border); color: #991b1b; font-weight: 600; }
+    .check-item.amber-flag { border-left: 3px solid var(--amber); }
+    .check-item.amber-flag:has(input:checked) { background: var(--amber-bg); border-color: var(--amber-border); color: #92400e; font-weight: 600; }
+    .check-item:has(input:checked):not(.red-flag):not(.amber-flag) { background: var(--nhs-green-light); border-color: var(--nhs-green); font-weight: 600; }
+
+    /* Presenting Complaint Selector Cards */
+    .pc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .pc-card {
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      user-select: none;
+    }
+    .pc-card:hover { border-color: var(--nhs-green); transform: translateY(-1px); }
+    .pc-card.active {
+      border-color: var(--nhs-green);
+      background: var(--nhs-green-light);
+      box-shadow: 0 0 0 2px rgba(0,103,71,0.12);
+    }
+    .pc-card .pc-icon { font-size: 20px; }
+    .pc-card .pc-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
+    .pc-card .pc-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Score Badges */
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .pill-green { background: var(--green-bg); color: #166534; border: 1px solid var(--green-border); }
+    .pill-amber { background: var(--amber-bg); color: #92400e; border: 1px solid var(--amber-border); }
+    .pill-red { background: var(--red-bg); color: #991b1b; border: 1px solid var(--red-border); }
+    .pill-blue { background: var(--nhs-blue-light); color: #1e40af; border: 1px solid #93c5fd; }
+    .pill-purple { background: var(--purple-bg); color: #5b21b6; border: 1px solid var(--purple-border); }
+
+    /* Alert Boxes */
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 10px;
+      border: 1px solid;
+    }
+    .alert-red { background: var(--red-bg); border-color: var(--red-border); color: #991b1b; }
+    .alert-amber { background: var(--amber-bg); border-color: var(--amber-border); color: #92400e; }
+    .alert-green { background: var(--green-bg); border-color: var(--green-border); color: #166534; }
+    .alert-blue { background: var(--nhs-blue-light); border-color: #93c5fd; color: #1e3a8a; }
+    .alert-purple { background: var(--purple-bg); border-color: var(--purple-border); color: #4c1d95; }
+
+    /* Dynamic Modules */
+    .module-box { display: none; border-top: 4px solid var(--nhs-green); }
+    .module-box.visible { display: block; animation: fadeIn 0.2s ease; }
+    .module-box[data-mod="trauma"] { border-top-color: var(--red); }
+    .module-box[data-mod="stroke"] { border-top-color: #ea580c; }
+    .module-box[data-mod="chest"] { border-top-color: #be123c; }
+    .module-box[data-mod="breathing"] { border-top-color: var(--nhs-blue); }
+    .module-box[data-mod="mental"] { border-top-color: var(--purple); }
+    .module-box[data-mod="falls"] { border-top-color: #0d9488; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sub-heading {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--nhs-green-dark);
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .sub-heading:first-child { margin-top: 0; }
+
+    /* Right Sticky Clinical Decision Support Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 74px;
+    }
+    .cds-card {
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .cds-header {
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+    }
+    .cds-body { padding: 14px; }
+
+    /* Disposition Banner */
+    .disp-banner {
+      padding: 14px;
+      border-radius: 9px;
+      border: 2px solid;
+      margin-bottom: 10px;
+    }
+    .disp-banner h3 { font-size: 15px; margin-bottom: 4px; }
+    .disp-banner p { font-size: 12.5px; }
+    .disp-red { background: var(--red-bg); border-color: var(--red); color: #7f1d1d; }
+    .disp-amber { background: var(--amber-bg); border-color: var(--amber); color: #78350f; }
+    .disp-blue { background: var(--nhs-blue-light); border-color: var(--nhs-blue); color: #1e3a8a; }
+    .disp-green { background: var(--green-bg); border-color: var(--green); color: #14532d; }
+
+    /* Differential Diagnosis Items */
+    .ddx-item {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .ddx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .ddx-name { font-weight: 700; font-size: 13px; }
+    .ddx-why { font-size: 12px; color: var(--text-muted); }
+    .ddx-action { font-size: 11.5px; color: var(--nhs-green-dark); margin-top: 3px; font-weight: 600; }
+
+    /* Medication Log Table */
+    .med-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+    .med-table th, .med-table td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .med-table th { background: #f8fafc; font-weight: 700; color: var(--text-muted); }
+    .med-ref-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+
+    /* Handover Modal / Output */
+    .handover-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      max-height: 300px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mini-stat {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .mini-stat .val { font-size: 18px; font-weight: 800; }
+    .mini-stat .lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+
+    /* Print Styles */
+    @media print {
+      .topbar, .disclaimer, .scenario-bar, .no-print { display: none !important; }
+      .layout { display: block; max-width: 100%; margin: 0; padding: 0; }
+      .card, .cds-card { box-shadow: none; break-inside: avoid; border: 1px solid #94a3b8; }
+      .sidebar { position: static; }
+      body { background: #fff; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">LAS • EMT / AAP</div>
+        <div>
+          <h1>London Ambulance Service — EMT/Technician ePCR &amp; JRCALC Decision Support</h1>
+          <p>Interactive Primary Assessment, Pathway Triage (Trauma Tree, Stroke/TIA, SPICT, MH), Tech-Level Formulary &amp; Live Differentials</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-light" onclick="copyHandover()">📋 Copy Handover</button>
+        <button class="btn btn-light" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn btn-yellow" onclick="resetForm()">↺ New Incident</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="disclaimer">
+    <strong>Clinical Training &amp; Decision-Support Prototype:</strong> Aligns with UK JRCALC &amp; London Ambulance Service (LAS) frameworks. Always verify against live JRCALC Plus / LAS Trust Clinical Directives &amp; Clinical Hub (CHUB) guidance. <strong>Do not enter real patient-identifiable data (PID)</strong> into an unapproved browser tool.
+  </div>
+
+  <div class="scenario-bar no-print">
+    <span>Quick Demo Cases:</span>
+    <button class="chip-btn" onclick="loadDemo('faller')">👴 Elderly Faller + Apixaban</button>
+    <button class="chip-btn" onclick="loadDemo('trauma')">🚑 Major Trauma RTC (MTC)</button>
+    <button class="chip-btn" onclick="loadDemo('stroke')">🧠 Acute FAST+ Stroke (HASU)</button>
+    <button class="chip-btn" onclick="loadDemo('tia')">⚡ Resolved TIA Consult</button>
+    <button class="chip-btn" onclick="loadDemo('chest')">❤️ Cardiac Chest Pain / STEMI</button>
+    <button class="chip-btn" onclick="loadDemo('asthma')">🫁 Acute Severe Asthma</button>
+    <button class="chip-btn" onclick="loadDemo('mh')">🧩 Mental Health Crisis</button>
+    <button class="chip-btn" onclick="loadDemo('taxi')">🚕 Stable Taxi Candidate</button>
+  </div>
+
+  <main class="layout">
+    <!-- LEFT COLUMN: STRUCTURED ePCR -->
+    <div class="main-col">
+
+      <!-- SECTION 1: INCIDENT & PATIENT CONTEXT -->
+      <section class="card">
+        <div class="card-header">
+          <h2><span class="step-badge">1</span> Incident Details, Presenting Complaint &amp; SAMPLE</h2>
+          <span class="score-pill pill-blue" id="timeBadge">Live Assessment</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-4" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="cadRef">CAD / Training Ref</label>
+              <input type="text" id="cadRef" placeholder="e.g. LAS-2026-0412" />
+            </div>
+            <div class="field">
+              <label for="ptAge">Patient Age (yrs)</label>
+              <input type="number" id="ptAge" min="0" max="120" placeholder="e.g. 78" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="ptSex">Sex</label>
+              <select id="ptSex" onchange="updateAll()">
+                <option value="">Select…</option>
+                <option>Female</option>
+                <option>Male</option>
+                <option>Other / Not stated</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ucpStatus">UCP / CMC / ReSPECT Plan</label>
+              <select id="ucpStatus" onchange="updateAll()">
+                <option value="none">None / Not Known</option>
+                <option value="full">For Full Active Escalation</option>
+                <option value="ward">Ward-Based Care / Avoid ED if safe</option>
+                <option value="palliative">Palliative / EoL — Prefer Home/Hospice</option>
+                <option value="dnacpr">DNACPR in place</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom: 12px;">
+            <label for="pcText">Presenting Complaint (PC) &amp; History of Presenting Complaint (HPC)</label>
+            <textarea id="pcText" placeholder="e.g. 78F found on bathroom floor by daughter after mechanical trip on rug. Reports brief head strike, denies LOC. Takes Apixaban for AF." oninput="updateAll()"></textarea>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 14px;">
+            <div class="field">
+              <label for="allergies">Allergies</label>
+              <input type="text" id="allergies" placeholder="NKDA or list (e.g. Aspirin, Penicillin)" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="pmh">Past Medical History (PMH)</label>
+              <input type="text" id="pmh" placeholder="e.g. AF, COPD, T2DM, IHD, Dementia" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="regMeds">Regular Medications</label>
+              <input type="text" id="regMeds" placeholder="e.g. Apixaban, Ramipril, Salbutamol" oninput="updateAll()" />
+            </div>
+          </div>
+
+          <div class="sub-heading">Select Active Clinical Incident Module(s) — Opens Problem-Specific Questions &amp; Pathways</div>
+          <div class="pc-grid" id="pcSelector">
+            <div class="pc-card" data-target="falls" onclick="toggleModule('falls')">
+              <span class="pc-icon">👴</span>
+              <span class="pc-title">Elderly Faller &amp; SPICT</span>
+              <span class="pc-sub">Frailty CFS, Falls Screen, SPICT Palliative Tool</span>
+            </div>
+            <div class="pc-card" data-target="trauma" onclick="toggleModule('trauma')">
+              <span class="pc-icon">🚑</span>
+              <span class="pc-title">Trauma &amp; Trauma Tree</span>
+              <span class="pc-sub">LAS Major Trauma Decision Tool, MTC, Silver Trauma</span>
+            </div>
+            <div class="pc-card" data-target="stroke" onclick="toggleModule('stroke')">
+              <span class="pc-icon">🧠</span>
+              <span class="pc-title">Stroke &amp; TIA Consult</span>
+              <span class="pc-sub">BE-FAST, HASU Bypass, Stroke Telemedicine / TIA</span>
+            </div>
+            <div class="pc-card" data-target="chest" onclick="toggleModule('chest')">
+              <span class="pc-icon">❤️</span>
+              <span class="pc-title">Chest Pain / Cardiac</span>
+              <span class="pc-sub">SOCRATES, 12-Lead ECG, PPCI/HAC, Dissection, PE</span>
+            </div>
+            <div class="pc-card" data-target="breathing" onclick="toggleModule('breathing')">
+              <span class="pc-icon">🫁</span>
+              <span class="pc-title">Breathing Difficulties</span>
+              <span class="pc-sub">Asthma, COPD, LVF, Pneumonia, Anaphylaxis</span>
+            </div>
+            <div class="pc-card" data-target="mental" onclick="toggleModule('mental')">
+              <span class="pc-icon">🧩</span>
+              <span class="pc-title">Mental Health &amp; MCA</span>
+              <span class="pc-sub">Risk Screen, Capacity 2-Stage, s136, MHJRC / 111 Opt 2</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: GCS & PRIMARY OBSERVATIONS / NEWS2 -->
+      <section class="card">
+        <div class="card-header">
+          <h2><span class="step-badge">2</span> GCS Score, Vital Signs &amp; Live NEWS2</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="score-pill pill-green" id="gcsBadge">GCS: 15/15 (E4 V5 M6)</span>
+            <span class="score-pill pill-green" id="newsBadge">NEWS2: 0 (Low)</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="sub-heading">Glasgow Coma Scale (GCS) &amp; Neurological Baseline</div>
+          <div class="grid-4" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="gcsE">Eyes (E)</label>
+              <select id="gcsE" onchange="updateAll()">
+                <option value="4" selected>4 — Spontaneous</option>
+                <option value="3">3 — To Speech</option>
+                <option value="2">2 — To Pressure / Pain</option>
+                <option value="1">1 — None</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gcsV">Verbal (V)</label>
+              <select id="gcsV" onchange="updateAll()">
+                <option value="5" selected>5 — Orientated</option>
+                <option value="4">4 — Confused</option>
+                <option value="3">3 — Words (Inappropriate)</option>
+                <option value="2">2 — Sounds (Incomprehensible)</option>
+                <option value="1">1 — None</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gcsM">Motor (M)</label>
+              <select id="gcsM" onchange="updateAll()">
+                <option value="6" selected>6 — Obeys Commands</option>
+                <option value="5">5 — Localising</option>
+                <option value="4">4 — Normal Flexion</option>
+                <option value="3">3 — Abnormal Flexion</option>
+                <option value="2">2 — Extension</option>
+                <option value="1">1 — None</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pupils">Pupils</label>
+              <select id="pupils" onchange="updateAll()">
+                <option value="PEARL">PEARL (Equal &amp; Reactive)</option>
+                <option value="unequal">Unequal / Blown Pupil (Red Flag)</option>
+                <option value="pinpoint">Pinpoint (Opioid Suspicion)</option>
+                <option value="fixed_dilated">Fixed &amp; Dilated</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-heading">Primary Observations (Auto-Calculates NEWS2 &amp; Red Flags)</div>
+          <div class="grid-4" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="rr">Resp Rate (/min)</label>
+              <input type="number" id="rr" value="16" min="0" max="60" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="spo2">SpO2 (%)</label>
+              <input type="number" id="spo2" value="98" min="40" max="100" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="spo2Scale">SpO2 Scale</label>
+              <select id="spo2Scale" onchange="updateAll()">
+                <option value="1">Scale 1 (Standard 94–98%)</option>
+                <option value="2">Scale 2 (Hypercapnic / COPD 88–92%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="onO2">Air or Supplemental O2?</label>
+              <select id="onO2" onchange="updateAll()">
+                <option value="air">Room Air</option>
+                <option value="o2">Supplemental O2</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sbp">Systolic BP (mmHg)</label>
+              <input type="number" id="sbp" value="124" min="30" max="260" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="dbp">Diastolic BP (mmHg)</label>
+              <input type="number" id="dbp" value="76" min="20" max="160" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="hr">Heart Rate (bpm)</label>
+              <input type="number" id="hr" value="78" min="0" max="240" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="temp">Temperature (°C)</label>
+              <input type="number" id="temp" value="36.8" step="0.1" min="30" max="43" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="acvpu">ACVPU (for NEWS2)</label>
+              <select id="acvpu" onchange="updateAll()">
+                <option value="A">A — Alert</option>
+                <option value="C">C — New Confusion</option>
+                <option value="V">V — Voice</option>
+                <option value="P">P — Pain</option>
+                <option value="U">U — Unresponsive</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bm">Blood Glucose BM (mmol/L)</label>
+              <input type="number" id="bm" value="5.6" step="0.1" min="0.5" max="35" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="painScore">Pain Score (0–10)</label>
+              <input type="number" id="painScore" value="0" min="0" max="10" oninput="updateAll()" />
+            </div>
+            <div class="field">
+              <label for="capRefill">Cap Refill / Skin</label>
+              <select id="capRefill" onchange="updateAll()">
+                <option value="normal">&lt;2s, Warm &amp; Pink</option>
+                <option value="delayed">&gt;2s / Mottled / Cold / Clammy</option>
+                <option value="cyanosed">Cyanosed / Ashen</option>
+                <option value="rash">Non-blanching Rash / Urticaria</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="check-grid">
+            <label class="check-item red-flag"><input type="checkbox" id="sepsisSource" onchange="updateAll()"> Suspected Infection / Sepsis Source (UTI, Chest, Cellulitis, Rigors)</label>
+            <label class="check-item red-flag"><input type="checkbox" id="anticoag" onchange="updateAll()"> On Anticoagulants (Apixaban, Rivaroxaban, Warfarin, Edoxaban)</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="safeguarding" onchange="updateAll()"> Safeguarding Concern (Adult/Child/Self-Neglect/Domestic Abuse)</label>
+          </div>
+          <div id="obsAlertContainer"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- DYNAMIC MODULE 1: ELDERLY FALLER / FRAILTY & SPICT TOOL      -->
+      <!-- ============================================================ -->
+      <section class="card module-box" data-mod="falls" id="mod-falls">
+        <div class="card-header">
+          <h2>👴 Elderly Faller Assessment, Frailty (CFS) &amp; SPICT Tool</h2>
+          <span class="score-pill pill-blue" id="spictBadge">SPICT: 0 indicators</span>
+        </div>
+        <div class="card-body">
+          <div class="sub-heading">Fall History &amp; Mechanism (SPLATT / Medical vs Mechanical)</div>
+          <div class="grid-3" style="margin-bottom: 10px;">
+            <div class="field">
+              <label for="cfsScore">Rockwood Clinical Frailty Scale (CFS)</label>
+              <select id="cfsScore" onchange="updateAll()">
+                <option value="1">1 — Very Fit</option>
+                <option value="2">2 — Fit</option>
+                <option value="3">3 — Managing Well</option>
+                <option value="4">4 — Living with Very Mild Frailty</option>
+                <option value="5" selected>5 — Living with Mild Frailty</option>
+                <option value="6">6 — Living with Moderate Frailty</option>
+                <option value="7">7 — Living with Severe Frailty</option>
+                <option value="8">8 — Living with Very Severe Frailty</option>
+                <option value="9">9 — Terminally Ill</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lieTime">Estimated Time on Floor (Long Lie)</label>
+              <select id="lieTime" onchange="updateAll()">
+                <option value="short">&lt; 30 minutes</option>
+                <option value="mod">30 – 60 minutes</option>
+                <option value="long">&gt; 1 hour (Long Lie — Rhabdo/AKI Risk)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fallMob">Post-Fall Mobility / TUG Check</label>
+              <select id="fallMob" onchange="updateAll()">
+                <option value="baseline">Mobilising safely at baseline</option>
+                <option value="reduced">Reduced mobility / needs assistance</option>
+                <option value="unable">Unable to weight-bear / stand</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="check-grid" style="margin-bottom: 12px;">
+            <label class="check-item red-flag"><input type="checkbox" class="fall-flag" id="fallHeadStrike" onchange="updateAll()"> Head Strike / Facial Injury</label>
+            <label class="check-item red-flag"><input type="checkbox" class="fall-flag" id="fallLOC" onchange="updateAll()"> Loss of Consciousness / Syncope / Pre-syncope</label>
+            <label class="check-item red-flag"><input type="checkbox" class="fall-flag" id="fallHipPain" onchange="updateAll()"> Hip/Groin Pain or Shortened/Externally Rotated Leg (#NOF)</label>
+            <label class="check-item red-flag"><input type="checkbox" class="fall-flag" id="fallNeckPain" onchange="updateAll()"> C-Spine / Back Tenderness or New Limb Paraesthesia</label>
+            <label class="check-item amber-flag"><input type="checkbox" class="fall-flag" id="fallPostural" onchange="updateAll()"> Postural BP Drop (&ge;20mmHg Sys or &ge;10mmHg Dia)</label>
+            <label class="check-item amber-flag"><input type="checkbox" class="fall-flag" id="fallRecurrent" onchange="updateAll()"> Recurrent Falls (&ge;2 falls in last 6 months)</label>
+            <label class="check-item"><input type="checkbox" class="fall-flag" id="fallHomeUnsafe" onchange="updateAll()"> Unsafe Home Environment / No Carer Support</label>
+          </div>
+
+          <div class="sub-heading">SPICT (Supportive &amp; Palliative Care Indicators Tool) — Identify Life-Limiting / Frailty Needs</div>
+          <div class="check-grid">
+            <label class="check-item amber-flag"><input type="checkbox" class="spict-check" onchange="updateAll()"> Unplanned hospital admissions (&ge;2 in 6 months)</label>
+            <label class="check-item amber-flag"><input type="checkbox" class="spict-check" onchange="updateAll()"> Poor or deteriorating performance status (in bed/chair &gt;50% of day)</label>
+            <label class="check-item amber-flag"><input type="checkbox" class="spict-check" onchange="updateAll()"> Depends on others for care due to physical/mental health problems</label>
+            <label class="check-item amber-flag"><input type="checkbox" class="spict-check" onchange="updateAll()"> Progressive weight loss (&gt;5-10%) or persistent frailty decline</label>
+            <label class="check-item amber-flag"><input type="checkbox" class="spict-check" onchange="updateAll()"> Persistent symptoms despite optimal treatment</label>
+            <label class="check-item amber-flag"><input type="checkbox" class="spict-check" onchange="updateAll()"> Advanced organ failure (Heart/COPD/Renal/Liver/Cancer/Dementia)</label>
+          </div>
+          <div id="fallsAlert"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- DYNAMIC MODULE 2: TRAUMA & LAS MAJOR TRAUMA DECISION TREE    -->
+      <!-- ============================================================ -->
+      <section class="card module-box" data-mod="trauma" id="mod-trauma">
+        <div class="card-header">
+          <h2>🚑 Trauma Assessment &amp; LAS Major Trauma Triage Decision Tree</h2>
+          <span class="score-pill pill-green" id="mtcBadge">Trauma Tree: Negative</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-3" style="margin-bottom: 10px;">
+            <div class="field">
+              <label for="moi">Mechanism of Injury (MOI)</label>
+              <select id="moi" onchange="updateAll()">
+                <option value="">Select MOI…</option>
+                <option value="rtc">RTC (High Speed / Pedestrian / Cyclist / Motorcyclist)</option>
+                <option value="fall_height">Fall from Height (&gt;2m / Stairs)</option>
+                <option value="fall_standing">Fall from Standing (Silver Trauma if &ge;65)</option>
+                <option value="assault">Blunt Assault / Sporting Injury</option>
+                <option value="penetrating">Penetrating (Stabbing / GSW)</option>
+                <option value="burns">Thermal / Chemical / Electrical Burns</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bleedControl">Haemorrhage Status</label>
+              <select id="bleedControl" onchange="updateAll()">
+                <option value="none">No active major haemorrhage</option>
+                <option value="controlled">Minor/Moderate — controlled with dressing</option>
+                <option value="catastrophic">Catastrophic / Arterial — Tourniquet / Haemostatic applied</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pelvisBinder">Pelvic / Limb Splintage</label>
+              <select id="pelvisBinder" onchange="updateAll()">
+                <option value="none">Not indicated</option>
+                <option value="pelvic">Pelvic Binder Applied</option>
+                <option value="limb">Limb Splint / Traction Applied (Distal NV Checked)</option>
+                <option value="cspine">C-Spine Immobilisation / MILS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-heading">Step 1: Physiology (Auto-Checked from GCS &amp; Vitals Above)</div>
+          <div id="traumaStep1Status" class="alert alert-green" style="margin-top:0; margin-bottom:10px;">
+            Step 1 Physiology: Negative (GCS &ge; 14, SBP &ge; 90, RR 10–29)
+          </div>
+
+          <div class="sub-heading">Step 2: Anatomy of Injury (LAS Major Trauma Decision Tree — Any YES = MTC Bypass)</div>
+          <div class="check-grid" style="margin-bottom: 10px;">
+            <label class="check-item red-flag"><input type="checkbox" class="mtc-anat" onchange="updateAll()"> 2a. Severe chest wall injury with respiratory compromise</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mtc-anat" onchange="updateAll()"> 2b. Traumatic proximal amputation (above wrist/ankle)</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mtc-anat" onchange="updateAll()"> 2c. Penetrating trauma below head / above knees (excl. isolated arms)</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mtc-anat" onchange="updateAll()"> 2d. Arterial bleed requiring tourniquet control</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mtc-anat" onchange="updateAll()"> 2e/2f. Spinal trauma or spinal trauma with abnormal neurology</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mtc-anat" onchange="updateAll()"> 2g. Open fracture upper/lower limb (excl. wrist/toes)</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mtc-anat" onchange="updateAll()"> 2h. Burns or scalds &gt; 30% TBSA</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mtc-anat" onchange="updateAll()"> 2i. Facial burns (lower half full thickness) or circumferential flame burns</label>
+          </div>
+
+          <div class="sub-heading">Step 3: Special Considerations, Silver Trauma &amp; Clinical Concern</div>
+          <div class="check-grid">
+            <label class="check-item amber-flag"><input type="checkbox" id="mtcStep3" onchange="updateAll()"> 3a. High Clinical Concern — Discussed with Clinical Hub / APPCC (PD30) / HEMS (PD36)</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="silverTrauma" onchange="updateAll()"> Silver Trauma (&ge;65 yrs with significant torso/head/pelvic/rib injury or anticoagulated)</label>
+            <label class="check-item red-flag"><input type="checkbox" id="airwayComp" onchange="updateAll()"> Unmanageable Airway Compromise (Divert to Nearest Trauma Unit + Pre-Alert)</label>
+            <label class="check-item"><input type="checkbox" id="txaPrompt" onchange="updateAll()"> Suspected Significant Internal Bleeding &lt;3h (Request Paramedic/APP for IV TXA)</label>
+          </div>
+          <div id="traumaAlert"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- DYNAMIC MODULE 3: STROKE & TIA / LAS STROKE CONSULT          -->
+      <!-- ============================================================ -->
+      <section class="card module-box" data-mod="stroke" id="mod-stroke">
+        <div class="card-header">
+          <h2>🧠 Stroke (BE-FAST / HASU) &amp; TIA / LAS Stroke Consult Pathway</h2>
+          <span class="score-pill pill-green" id="strokeBadge">FAST: Negative</span>
+        </div>
+        <div class="card-body">
+          <div class="sub-heading">BE-FAST Neurological Screen</div>
+          <div class="check-grid" style="margin-bottom: 12px;">
+            <label class="check-item red-flag"><input type="checkbox" class="fast-check" id="fastFace" onchange="updateAll()"> <strong>F</strong> — Facial Droop (Asymmetry on smile)</label>
+            <label class="check-item red-flag"><input type="checkbox" class="fast-check" id="fastArm" onchange="updateAll()"> <strong>A</strong> — Arm Weakness / Drift (Unilateral)</label>
+            <label class="check-item red-flag"><input type="checkbox" class="fast-check" id="fastSpeech" onchange="updateAll()"> <strong>S</strong> — Speech Slurred / Aphasia / Dysphasia</label>
+            <label class="check-item amber-flag"><input type="checkbox" class="befast-extra" id="fastBalance" onchange="updateAll()"> <strong>B</strong> — Sudden Loss of Balance / Ataxia / Vertigo</label>
+            <label class="check-item amber-flag"><input type="checkbox" class="befast-extra" id="fastEyes" onchange="updateAll()"> <strong>E</strong> — Sudden Visual Loss / Diplopia / Hemianopia</label>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="strokeStatus">Symptom Status Now</label>
+              <select id="strokeStatus" onchange="updateAll()">
+                <option value="active">Active / Ongoing Neurological Deficit</option>
+                <option value="fluctuating">Fluctuating Symptoms (Treat as Active Stroke)</option>
+                <option value="resolved">Completely Resolved (Suspected TIA)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="onsetHours">Hours Since Onset / Last Known Well</label>
+              <select id="onsetHours" onchange="updateAll()">
+                <option value="lt4.5">&lt; 4.5 hours (Thrombolysis + Thrombectomy Window)</option>
+                <option value="4.5to24">4.5 – 24 hours (Extended / Thrombectomy Window)</option>
+                <option value="gt24">&gt; 24 hours</option>
+                <option value="wakeup">Wake-up Stroke / Unknown Onset</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="strokeConsult">LAS Stroke Video Triage / Consult Outcome</label>
+              <select id="strokeConsult" onchange="updateAll()">
+                <option value="pending">Not Yet Contacted</option>
+                <option value="hasu">Accepted for Direct HASU Conveyance</option>
+                <option value="tia_clinic">Accepted for Rapid-Access TIA Clinic (&lt;24h)</option>
+                <option value="local_ed">Directed to Local ED (Likely Mimic / Outside Criteria)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-heading">TIA High-Risk Red Flags &amp; Stroke Mimics Exclusion</div>
+          <div class="check-grid">
+            <label class="check-item red-flag"><input type="checkbox" id="tiaCrescendo" onchange="updateAll()"> Crescendo TIA (&ge;2 episodes within 7 days — Convey)</label>
+            <label class="check-item red-flag"><input type="checkbox" id="tiaAF" onchange="updateAll()"> Known/New Atrial Fibrillation or Anticoagulant Use</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="strokeSeizure" onchange="updateAll()"> Witnessed Seizure Activity (Consider Todd's Paresis)</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="strokeHeadache" onchange="updateAll()"> Thunderclap Headache / Neck Stiffness (SAH Red Flag)</label>
+          </div>
+          <div id="strokeAlert"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- DYNAMIC MODULE 4: CHEST PAIN / CARDIAC                       -->
+      <!-- ============================================================ -->
+      <section class="card module-box" data-mod="chest" id="mod-chest">
+        <div class="card-header">
+          <h2>❤️ Chest Pain &amp; Cardiac Assessment (SOCRATES / 12-Lead ECG / PPCI)</h2>
+          <span class="score-pill pill-green" id="cardiacBadge">ECG: Not Recorded</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-3" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="ecgFinding">12-Lead ECG Interpretation</label>
+              <select id="ecgFinding" onchange="updateAll()">
+                <option value="none">Not yet recorded / Pending</option>
+                <option value="normal">Normal Sinus Rhythm (No acute ischaemia)</option>
+                <option value="stemi">STEMI Criteria (ST Elevation / Posterior MI) — PPCI/HAC!</option>
+                <option value="nstemi">ST Depression / T-Wave Inversion (NSTEMI / Ischaemia)</option>
+                <option value="lbbb">New LBBB with Cardiac Pain</option>
+                <option value="af">Fast AF / Arrhythmia (SVT / Bradycardia)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="painChar">Pain Character (SOCRATES)</label>
+              <select id="painChar" onchange="updateAll()">
+                <option value="crushing">Heavy / Crushing / Tight Central</option>
+                <option value="tearing">Sudden Tearing / Ripping (Radiating to Back)</option>
+                <option value="pleuritic">Sharp / Pleuritic (Worse on Inspiration)</option>
+                <option value="reproducible">Reproducible on Palpation / Musculoskeletal</option>
+                <option value="burning">Burning / Epigastric / Reflux-like</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="painRad">Radiation</label>
+              <select id="painRad" onchange="updateAll()">
+                <option value="none">No radiation</option>
+                <option value="arm_jaw">Left/Right Arm, Jaw, or Neck</option>
+                <option value="back">Interscapular / Upper Back</option>
+                <option value="epigastric">Epigastrium</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="check-grid">
+            <label class="check-item red-flag"><input type="checkbox" id="cpAutonomic" onchange="updateAll()"> Sweating / Clammy / Nausea / Pallor (Autonomic features)</label>
+            <label class="check-item red-flag"><input type="checkbox" id="cpBpDiff" onchange="updateAll()"> BP Differential &gt;20 mmHg between arms / Pulse deficit</label>
+            <label class="check-item red-flag"><input type="checkbox" id="cpPE" onchange="updateAll()"> PE Risk (Unilateral calf swelling, recent flight/surgery, haemoptysis)</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="cpExertion" onchange="updateAll()"> Worse on Exertion / Relieved by Rest or GTN</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="cpPositional" onchange="updateAll()"> Better Leaning Forward / Worse Lying Flat (Pericarditis)</label>
+            <label class="check-item"><input type="checkbox" id="cpRiskFactors" onchange="updateAll()"> Cardiac Risk Factors (IHD, HTN, Diabetes, Smoker, Family Hx)</label>
+          </div>
+          <div id="chestAlert"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- DYNAMIC MODULE 5: BREATHING DIFFICULTIES                     -->
+      <!-- ============================================================ -->
+      <section class="card module-box" data-mod="breathing" id="mod-breathing">
+        <div class="card-header">
+          <h2>🫁 Breathing Difficulties &amp; Respiratory Examination</h2>
+          <span class="score-pill pill-blue" id="respBadge">Respiratory Screen</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-3" style="margin-bottom: 12px;">
+            <div class="field">
+              <label for="respSpeech">Speech &amp; Work of Breathing</label>
+              <select id="respSpeech" onchange="updateAll()">
+                <option value="full">Full Sentences / Minimal Effort</option>
+                <option value="short">Short Phrases / Accessory Muscle Use</option>
+                <option value="words">Single Words / Exhaustion / Silent Chest (Life-Threatening)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="auscultation">Chest Auscultation</label>
+              <select id="auscultation" onchange="updateAll()">
+                <option value="clear">Clear Bilateral Air Entry</option>
+                <option value="wheeze">Widespread Expiratory Wheeze (Asthma/COPD)</option>
+                <option value="bibasal">Bibasal Crackles / Frothy Sputum (LVF/Oedema)</option>
+                <option value="focal">Focal Crackles / Bronchial Breathing (Pneumonia)</option>
+                <option value="unilateral">Reduced/Absent Unilateral Air Entry (Pneumothorax)</option>
+                <option value="stridor">Inspiratory Stridor / Airway Swelling</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="respHx">Primary Respiratory History</label>
+              <select id="respHx" onchange="updateAll()">
+                <option value="none">No known chronic lung disease</option>
+                <option value="asthma">Known Asthma</option>
+                <option value="copd">Known COPD (Target SpO2 88–92%)</option>
+                <option value="hf">Known Heart Failure / IHD</option>
+                <option value="allergy">Known Severe Allergy / Anaphylaxis</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="check-grid">
+            <label class="check-item red-flag"><input type="checkbox" id="respAnaph" onchange="updateAll()"> Sudden Onset + Airway/Breathing/Circ + Skin/Mucosal Changes (Anaphylaxis)</label>
+            <label class="check-item red-flag"><input type="checkbox" id="respSilent" onchange="updateAll()"> Exhaustion / Confusion / Silent Chest / Cyanosis</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="respSputum" onchange="updateAll()"> Productive Purulent Sputum / Fever / Cough</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="respOrthopnoea" onchange="updateAll()"> Orthopnoea / PND / Bilateral Ankle Oedema</label>
+            <label class="check-item"><input type="checkbox" id="respHypervent" onchange="updateAll()"> Tingling Fingers/Lips / Acute Anxiety Trigger (Exclude Organic First!)</label>
+          </div>
+          <div id="respAlert"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- DYNAMIC MODULE 6: MENTAL HEALTH & CAPACITY (MCA 2005)        -->
+      <!-- ============================================================ -->
+      <section class="card module-box" data-mod="mental" id="mod-mental">
+        <div class="card-header">
+          <h2>🧩 Mental Health Assessment, Risk Screen &amp; Capacity (MCA 2005)</h2>
+          <span class="score-pill pill-purple" id="mhBadge">MH Risk: Low</span>
+        </div>
+        <div class="card-body">
+          <div class="sub-heading">Mental Health Presentation &amp; Suicide / Self-Harm Risk Assessment</div>
+          <div class="check-grid" style="margin-bottom: 12px;">
+            <label class="check-item red-flag"><input type="checkbox" class="mh-red" id="mhOverdose" onchange="updateAll()"> Intentional Overdose / Poisoning / Significant Self-Harm Wound</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mh-red" id="mhActivePlan" onchange="updateAll()"> Active Suicidal Intent with Plan &amp; Access to Means</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mh-red" id="mhPsychosis" onchange="updateAll()"> Acute Psychosis / Command Hallucinations / Severe Agitation</label>
+            <label class="check-item red-flag"><input type="checkbox" class="mh-red" id="mhS136" onchange="updateAll()"> Police Detained under Section 136 (Convey to HBPoS / ED if Medical Need)</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="mhIdeation" onchange="updateAll()"> Passive Suicidal Thoughts (No immediate plan/intent)</label>
+            <label class="check-item amber-flag"><input type="checkbox" id="mhIntox" onchange="updateAll()"> Alcohol / Illicit Drug Intoxication</label>
+            <label class="check-item"><input type="checkbox" id="mhProtective" onchange="updateAll()"> Strong Protective Factors &amp; Willing to Engage with Crisis Team / 111 Opt 2</label>
+          </div>
+
+          <div class="sub-heading">Mental Capacity Act (MCA 2005) — 2-Stage Functional Test</div>
+          <div class="grid-2" style="margin-bottom: 10px;">
+            <div class="field">
+              <label for="mcaStage1">Stage 1: Impairment/Disturbance of Mind or Brain?</label>
+              <select id="mcaStage1" onchange="updateAll()">
+                <option value="no">No — Presumed to have capacity</option>
+                <option value="yes">Yes (e.g. intoxication, head injury, delirium, severe MH crisis)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mcaOutcome">Stage 2 Functional Test Outcome (Understand, Retain, Weigh, Communicate)</label>
+              <select id="mcaOutcome" onchange="updateAll()">
+                <option value="has">Has Capacity for THIS decision</option>
+                <option value="lacks">LACKS Capacity — Act in Best Interests (Document clearly)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="mhConsult">LAS Mental Health Pathway / Consultation</label>
+            <select id="mhConsult" onchange="updateAll()">
+              <option value="none">Not yet consulted</option>
+              <option value="mh_hub">Discussed with LAS Control Room Mental Health Nurse</option>
+              <option value="mhjrc">Mental Health Joint Response Car (MHJRC) Requested / Attended</option>
+              <option value="crisis111">Referred to Local Crisis Team / NHS 111 Option 2</option>
+              <option value="hbpos">Conveying to Health-Based Place of Safety (s136)</option>
+              <option value="ed_med">Conveying to ED for Medical / Toxicological Clearance</option>
+            </select>
+          </div>
+          <div id="mhAlert"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 3: EMT / AAP TECH-LEVEL MEDICATIONS (JRCALC)         -->
+      <!-- ============================================================ -->
+      <section class="card">
+        <div class="card-header">
+          <h2><span class="step-badge">3</span> EMT / AAP Technician-Level Medications (JRCALC / LAS Scope)</h2>
+          <span class="score-pill pill-blue" id="medCountBadge">0 Logged</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-4" style="align-items: end;">
+            <div class="field" style="grid-column: span 2;">
+              <label for="medSelect">Select JRCALC EMT / AAP Medication</label>
+              <select id="medSelect" onchange="showMedInfo()">
+                <option value="o2">Oxygen (Medical O2) — Non-Rebreathe / Nasal / Venturi</option>
+                <option value="aspirin">Aspirin 300mg PO (Chewed/Dispersible) — Suspected ACS</option>
+                <option value="gtn">GTN Spray 400mcg SL (1–2 sprays) — Cardiac Pain / LVF</option>
+                <option value="salbutamol">Salbutamol 5mg Nebulised (O2 driven) — Asthma / COPD</option>
+                <option value="ipratropium">Ipratropium Bromide 500mcg Neb (PGD/Local Scope) — Severe Asthma/COPD</option>
+                <option value="entonox">Entonox (50% N2O / 50% O2) — Self-Administered Analgesia</option>
+                <option value="paracetamol">Paracetamol 1g PO — Mild/Moderate Pain or Pyrexia</option>
+                <option value="ibuprofen">Ibuprofen 400mg PO — Mild/Moderate MSK Pain</option>
+                <option value="glucose">Oral Glucose Gel 10g–20g Buccal/PO — Hypoglycaemia (BM &lt;4.0)</option>
+                <option value="glucagon">Glucagon 1mg IM — Severe Hypoglycaemia (Unable to swallow)</option>
+                <option value="adrenaline">Adrenaline 1:1000 (500mcg IM Adult) — Anaphylaxis</option>
+                <option value="naloxone">Naloxone 400mcg IM / IN — Suspected Opioid Overdose</option>
+                <option value="penthrox">Methoxyflurane (Penthrox 3ml Inh — PGD/Trust Scope) — Trauma Pain</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="medDose">Dose &amp; Route</label>
+              <input type="text" id="medDose" value="15 L/min NRB" />
+            </div>
+            <div class="field">
+              <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="logMedication()">+ Log Drug</button>
+            </div>
+          </div>
+
+          <div class="med-ref-box" id="medRefBox"></div>
+          <div id="medSafetyWarn"></div>
+
+          <table class="med-table" id="medTable" style="display:none;">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Medication</th>
+                <th>Dose &amp; Route</th>
+                <th>Clinical Note / Scope</th>
+                <th class="no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="medTableBody"></tbody>
+          </table>
+
+          <div class="alert alert-blue" style="margin-top: 12px;">
+            <strong>Paramedic / APP Escalation Reminder:</strong> IV cannulation, Morphine IV/IM, IV Paracetamol, IV Tranexamic Acid (TXA), Ondansetron, Hydrocortisone IV, and Amiodarone sit outside standard EMT/AAP scope — request Paramedic / APP backup early if required.
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 4: CONVEYANCE, TAXI & NON-CONVEYANCE SAFETY CHECKS   -->
+      <!-- ============================================================ -->
+      <section class="card">
+        <div class="card-header">
+          <h2><span class="step-badge">4</span> LAS Conveyance, Taxi Eligibility &amp; Non-Conveyance Safety Netting</h2>
+        </div>
+        <div class="card-body">
+          <div class="sub-heading">LAS Alternative Transport (Taxi) &amp; Safe Non-Conveyance Gatekeeper</div>
+          <div class="check-grid" style="margin-bottom: 12px;">
+            <label class="check-item"><input type="checkbox" id="canSit" checked onchange="updateAll()"> Can sit upright &amp; self-mobilise into standard car/taxi</label>
+            <label class="check-item"><input type="checkbox" id="noMonitoring" checked onchange="updateAll()"> No ongoing O2, ECG monitoring, stretcher, or analgesia needed</label>
+            <label class="check-item"><input type="checkbox" id="hasSupport" checked onchange="updateAll()"> Responsible adult/carer at home OR able to self-care safely</label>
+            <label class="check-item"><input type="checkbox" id="safetyNetGiven" onchange="updateAll()"> Verbal &amp; Written Worsening Advice (Safety Netting) Given</label>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="finalDisp">Clinician Final Disposition Decision</label>
+              <select id="finalDisp" onchange="updateAll()">
+                <option value="auto">Use Automated LAS Pathway Recommendation</option>
+                <option value="mtc">Convey — Major Trauma Centre (MTC) + Pre-Alert</option>
+                <option value="hasu">Convey — Hyper-Acute Stroke Unit (HASU) + Pre-Alert</option>
+                <option value="hac">Convey — Heart Attack Centre (HAC / PPCI) + Pre-Alert</option>
+                <option value="ed_blue">Convey — Nearest ED (Emergency / Resus Pre-Alert)</option>
+                <option value="ed_std">Convey — Nearest ED (Standard Ambulance)</option>
+                <option value="utc">Convey / Direct — Urgent Treatment Centre (UTC)</option>
+                <option value="taxi">Alternative Transport — LAS Taxi / Own Transport to ED/UTC</option>
+                <option value="home_ucr">Non-Conveyance — Safe at Home + UCR / Falls / Palliative Referral</option>
+                <option value="home_gp">Non-Conveyance — Safe at Home + GP / TIA Clinic / 111 Opt 2</option>
+                <option value="refusal">Patient Refused Conveyance (Capacity Documented + CHUB)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="chubRef">Clinical Hub (CHUB) / Specialist Consult Notes</label>
+              <input type="text" id="chubRef" placeholder="e.g. Spoke to CHUB Paramedic / Stroke Dr — agreed plan" oninput="updateAll()" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: LIVE CLINICAL DECISION SUPPORT (CDS) -->
+    <aside class="sidebar">
+
+      <!-- LIVE VITALS SNAPSHOT -->
+      <div class="cds-card">
+        <div class="cds-header">
+          <span>📊 Live Acuity Snapshot</span>
+          <span id="acuityPill" class="score-pill pill-green">Stable</span>
+        </div>
+        <div class="cds-body">
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <div class="val" id="statGcs">15</div>
+              <div class="lbl">GCS (/15)</div>
+            </div>
+            <div class="mini-stat">
+              <div class="val" id="statNews">0</div>
+              <div class="lbl">NEWS2</div>
+            </div>
+            <div class="mini-stat">
+              <div class="val" id="statBm">5.6</div>
+              <div class="lbl">BM (mmol/L)</div>
+            </div>
+          </div>
+
+          <!-- AUTOMATED LAS DISPOSITION RECOMMENDATION -->
+          <div id="dispBanner" class="disp-banner disp-green">
+            <h3>✅ Safe to Consider Non-Conveyance / See &amp; Treat</h3>
+            <p>Low acuity observations and no active red flags detected. Confirm capacity, social safety, and safety netting.</p>
+          </div>
+          <div id="dispReasons" style="font-size:12px; color:var(--text-muted);"></div>
+        </div>
+      </div>
+
+      <!-- LIVE DIFFERENTIAL DIAGNOSIS ENGINE -->
+      <div class="cds-card">
+        <div class="cds-header">
+          <span>🩺 Live Differential Diagnosis</span>
+          <span class="tag" id="ddxCount">0 Active</span>
+        </div>
+        <div class="cds-body" id="ddxList">
+          <p style="font-size:12.5px; color:var(--text-muted);">Select a presenting complaint module or enter abnormal observations to generate live ranked differential diagnoses and JRCALC actions.</p>
+        </div>
+      </div>
+
+      <!-- AUTO-GENERATED HANDOVER (ATMISTER / SBAR) -->
+      <div class="cds-card">
+        <div class="cds-header">
+          <span>📻 Live Pre-Alert &amp; Handover (ATMISTER / SBAR)</span>
+          <button class="btn btn-outline no-print" style="padding:3px 8px; font-size:11.5px;" onclick="copyHandover()">Copy</button>
+        </div>
+        <div class="cds-body">
+          <div class="handover-box" id="handoverBox"></div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATA: EMT / AAP JRCALC MEDICATIONS REFERENCE
+    // =========================================================================
+    const MEDS_DB = {
+      o2: {
+        name: "Medical Oxygen (O2)",
+        defaultDose: "15 L/min Non-Rebreathe (or titrate 94–98% / 88–92% COPD)",
+        scope: "EMT/AAP Standard",
+        indications: "Critical illness, hypoxia, trauma, anaphylaxis, acute severe asthma, cardiac arrest.",
+        cautions: "In known COPD / hypercapnic risk, target SpO2 88–92% using Venturi mask unless critically ill."
+      },
+      aspirin: {
+        name: "Aspirin 300mg",
+        defaultDose: "300mg PO (chewed / dispersed)",
+        scope: "EMT/AAP Standard",
+        indications: "Suspected Acute Coronary Syndrome (STEMI / NSTEMI / Unstable Angina).",
+        cautions: "CI: Allergy, active GI bleed, <16 yrs, suspected Aortic Dissection. Check if already taken 300mg today."
+      },
+      gtn: {
+        name: "Glyceryl Trinitrate (GTN) Spray",
+        defaultDose: "400mcg SL (1–2 sprays, repeat after 5 mins)",
+        scope: "EMT/AAP Standard",
+        indications: "Cardiac chest pain, acute cardiogenic pulmonary oedema (LVF).",
+        cautions: "CI: SBP < 90 mmHg, PDE5 inhibitors (Sildenafil/Tadalafil in last 24–48h), severe aortic stenosis, head trauma."
+      },
+      salbutamol: {
+        name: "Salbutamol",
+        defaultDose: "5mg Nebulised (O2-driven 6–8 L/min)",
+        scope: "EMT/AAP Standard",
+        indications: "Acute asthma, COPD bronchospasm, anaphylaxis with persistent wheeze.",
+        cautions: "In COPD limit O2-driven neb to 6 mins if hypercapnia risk (or use air-driven). Monitor HR (tachycardia)."
+      },
+      ipratropium: {
+        name: "Ipratropium Bromide",
+        defaultDose: "500mcg Nebulised (combined with Salbutamol)",
+        scope: "PGD / Local Trust Scope",
+        indications: "Acute severe / life-threatening asthma or acute COPD exacerbation.",
+        cautions: "Avoid mist in eyes (glaucoma risk). Confirm local LAS PGD authority for AAP/EMT."
+      },
+      entonox: {
+        name: "Entonox (50% N2O / 50% O2)",
+        defaultDose: "Self-administered via demand valve",
+        scope: "EMT/AAP Standard",
+        indications: "Moderate to severe acute trauma/medical pain.",
+        cautions: "CI: Suspected pneumothorax, head injury with impaired GCS, decompression sickness, bowel obstruction, intoxication."
+      },
+      paracetamol: {
+        name: "Paracetamol",
+        defaultDose: "1g PO (Adult >50kg)",
+        scope: "EMT/AAP Standard",
+        indications: "Mild to moderate pain, pyrexia with discomfort.",
+        cautions: "Check cumulative dose in last 24h (max 4g/24h; 4h interval). Reduce dose if <50kg or severe liver disease."
+      },
+      ibuprofen: {
+        name: "Ibuprofen",
+        defaultDose: "400mg PO",
+        scope: "EMT/AAP Standard",
+        indications: "Mild to moderate musculoskeletal/inflammatory pain.",
+        cautions: "CI: NSAID-sensitive asthma, active peptic ulcer/GI bleed, severe renal/heart failure, pregnancy, anticoagulants."
+      },
+      glucose: {
+        name: "Oral Glucose Gel (Dextrogel)",
+        defaultDose: "10g–20g Buccal / PO",
+        scope: "EMT/AAP Standard",
+        indications: "Hypoglycaemia (BM < 4.0 mmol/L) in conscious patient able to protect airway.",
+        cautions: "Do NOT give orally if unconscious or unable to swallow safely. Re-check BM in 10–15 mins + follow with complex carbs."
+      },
+      glucagon: {
+        name: "Glucagon",
+        defaultDose: "1mg IM (Adult / >8 yrs)",
+        scope: "EMT/AAP Standard",
+        indications: "Severe hypoglycaemia (BM < 4.0 mmol/L) when unable to take oral glucose.",
+        cautions: "Ineffective if glycogen stores depleted (alcohol excess, starvation). Follow up with oral carbs once awake."
+      },
+      adrenaline: {
+        name: "Adrenaline 1:1000",
+        defaultDose: "500mcg (0.5ml) IM — Anterolateral Thigh",
+        scope: "EMT/AAP Standard (Schedule 19)",
+        indications: "Anaphylaxis (acute Airway, Breathing, or Circulation compromise).",
+        cautions: "Repeat every 5 mins if no improvement. Lay flat with legs raised (or sit up if severe breathing difficulty). Pre-alert ED!"
+      },
+      naloxone: {
+        name: "Naloxone",
+        defaultDose: "400mcg IM (or IN per Trust device)",
+        scope: "EMT/AAP Standard (Schedule 19)",
+        indications: "Suspected opioid overdose with respiratory depression / pinpoint pupils.",
+        cautions: "Titrate to restore respiratory drive (avoid sudden acute withdrawal/agitation). Short half-life — risk of re-sedation!"
+      },
+      penthrox: {
+        name: "Methoxyflurane (Penthrox)",
+        defaultDose: "3ml Inhaled via green whistle (max 6ml/24h)",
+        scope: "PGD / Local Trust Scope",
+        indications: "Moderate to severe acute trauma pain in conscious adult.",
+        cautions: "CI: Renal/hepatic impairment, malignant hyperthermia, reduced GCS, cardiovascular instability."
+      }
+    };
+
+    const activeModules = new Set();
+    let loggedMeds = [];
+
+    // =========================================================================
+    // MODULE TOGGLING
+    // =========================================================================
+    function toggleModule(modName) {
+      const card = document.querySelector(`.pc-card[data-target="${modName}"]`);
+      const section = document.getElementById(`mod-${modName}`);
+      if (activeModules.has(modName)) {
+        activeModules.delete(modName);
+        card.classList.remove("active");
+        section.classList.remove("visible");
+      } else {
+        activeModules.add(modName);
+        card.classList.add("active");
+        section.classList.add("visible");
+      }
+      updateAll();
+    }
+
+    function setModules(list) {
+      ["falls", "trauma", "stroke", "chest", "breathing", "mental"].forEach(m => {
+        const card = document.querySelector(`.pc-card[data-target="${m}"]`);
+        const section = document.getElementById(`mod-${m}`);
+        if (list.includes(m)) {
+          activeModules.add(m);
+          card.classList.add("active");
+          section.classList.add("visible");
+        } else {
+          activeModules.delete(m);
+          card.classList.remove("active");
+          section.classList.remove("visible");
+        }
+      });
+    }
+
+    // =========================================================================
+    // NEWS2 CALCULATOR (RCP UK STANDARD)
+    // =========================================================================
+    function calcNEWS2() {
+      const rr = parseFloat(document.getElementById("rr").value) || 0;
+      const spo2 = parseFloat(document.getElementById("spo2").value) || 0;
+      const scale = document.getElementById("spo2Scale").value;
+      const onO2 = document.getElementById("onO2").value === "o2";
+      const sbp = parseFloat(document.getElementById("sbp").value) || 0;
+      const hr = parseFloat(document.getElementById("hr").value) || 0;
+      const temp = parseFloat(document.getElementById("temp").value) || 0;
+      const acvpu = document.getElementById("acvpu").value;
+
+      let scores = { rr: 0, spo2: 0, o2: 0, sbp: 0, hr: 0, acvpu: 0, temp: 0 };
+
+      // Resp Rate
+      if (rr <= 8 || rr >= 25) scores.rr = 3;
+      else if (rr >= 21) scores.rr = 2;
+      else if (rr <= 11) scores.rr = 1;
+
+      // SpO2
+      if (scale === "1") {
+        if (spo2 <= 91) scores.spo2 = 3;
+        else if (spo2 <= 93) scores.spo2 = 2;
+        else if (spo2 <= 95) scores.spo2 = 1;
+      } else {
+        // Scale 2 (Hypercapnic / COPD)
+        if (spo2 <= 83) scores.spo2 = 3;
+        else if (spo2 <= 85) scores.spo2 = 2;
+        else if (spo2 <= 87) scores.spo2 = 1;
+        else if (onO2 && spo2 >= 97) scores.spo2 = 3;
+        else if (onO2 && spo2 >= 95) scores.spo2 = 2;
+        else if (onO2 && spo2 >= 93) scores.spo2 = 1;
+      }
+
+      // Supplemental O2
+      scores.o2 = onO2 ? 2 : 0;
+
+      // Systolic BP
+      if (sbp <= 90 || sbp >= 220) scores.sbp = 3;
+      else if (sbp <= 100) scores.sbp = 2;
+      else if (sbp <= 110) scores.sbp = 1;
+
+      // Heart Rate
+      if (hr <= 40 || hr >= 131) scores.hr = 3;
+      else if (hr >= 111) scores.hr = 2;
+      else if (hr <= 50 || hr >= 91) scores.hr = 1;
+
+      // ACVPU
+      scores.acvpu = acvpu === "A" ? 0 : 3;
+
+      // Temp
+      if (temp <= 35.0) scores.temp = 3;
+      else if (temp >= 39.1) scores.temp = 2;
+      else if (temp <= 36.0 || temp >= 38.1) scores.temp = 1;
+
+      const total = Object.values(scores).reduce((a, b) => a + b, 0);
+      const maxSingle = Math.max(...Object.values(scores));
+      let risk = "Low";
+      if (total >= 7) risk = "High";
+      else if (total >= 5 || maxSingle === 3) risk = "Medium / Red-3";
+      else if (total >= 1) risk = "Low";
+
+      return { total, maxSingle, risk, scores, rr, spo2, onO2, sbp, hr, temp, acvpu };
+    }
+
+    // =========================================================================
+    // MEDICATIONS UI & SAFETY CHECKS
+    // =========================================================================
+    function showMedInfo() {
+      const key = document.getElementById("medSelect").value;
+      const m = MEDS_DB[key];
+      document.getElementById("medDose").value = m.defaultDose;
+      document.getElementById("medRefBox").innerHTML = `
+        <strong>${m.name}</strong> <span class="tag" style="margin-left:6px;">${m.scope}</span><br/>
+        <span style="color:#0f172a;"><strong>Indications:</strong> ${m.indications}</span><br/>
+        <span style="color:#991b1b;"><strong>Cautions / CIs:</strong> ${m.cautions}</span>
+      `;
+      checkMedSafety();
+    }
+
+    function checkMedSafety() {
+      const key = document.getElementById("medSelect").value;
+      const sbp = parseFloat(document.getElementById("sbp").value) || 120;
+      const gcs = getGCS().total;
+      const allergies = (document.getElementById("allergies").value || "").toLowerCase();
+      const warnBox = document.getElementById("medSafetyWarn");
+      const warns = [];
+
+      if (key === "gtn" && sbp < 90) {
+        warns.push("CONTRAINDICATION WARNING: Systolic BP is < 90 mmHg — Do NOT administer GTN!");
+      }
+      if (key === "aspirin" && (allergies.includes("aspirin") || allergies.includes("nsaid"))) {
+        warns.push("ALLERGY WARNING: Patient allergies mention Aspirin/NSAID!");
+      }
+      if (key === "aspirin" && activeModules.has("chest") && (document.getElementById("painChar").value === "tearing" || document.getElementById("cpBpDiff").checked)) {
+        warns.push("CAUTION: Suspected Aortic Dissection red flags present — WITHHOLD Aspirin until dissection excluded!");
+      }
+      if (key === "entonox" && (gcs < 14 || (activeModules.has("breathing") && document.getElementById("auscultation").value === "unilateral"))) {
+        warns.push("CONTRAINDICATION WARNING: Reduced GCS or suspected pneumothorax — Do NOT administer Entonox!");
+      }
+      if (key === "ibuprofen" && document.getElementById("anticoag").checked) {
+        warns.push("CAUTION: Patient is on Anticoagulants — Avoid Ibuprofen (GI bleeding risk).");
+      }
+      if (key === "glucose" && gcs < 13) {
+        warns.push("AIRWAY CAUTION: Reduced GCS — Avoid oral glucose if unable to swallow; consider IM Glucagon.");
+      }
+
+      warnBox.innerHTML = warns.length
+        ? `<div class="alert alert-red">${warns.map(w => `⚠️ ${w}`).join("<br/>")}</div>`
+        : "";
+    }
+
+    function logMedication() {
+      const key = document.getElementById("medSelect").value;
+      const m = MEDS_DB[key];
+      const dose = document.getElementById("medDose").value.trim() || m.defaultDose;
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      loggedMeds.push({ time: timeStr, name: m.name, dose, scope: m.scope });
+      renderMedsTable();
+      updateAll();
+    }
+
+    function removeMed(idx) {
+      loggedMeds.splice(idx, 1);
+      renderMedsTable();
+      updateAll();
+    }
+
+    function renderMedsTable() {
+      const tbl = document.getElementById("medTable");
+      const body = document.getElementById("medTableBody");
+      document.getElementById("medCountBadge").textContent = `${loggedMeds.length} Logged`;
+      if (!loggedMeds.length) {
+        tbl.style.display = "none";
+        return;
+      }
+      tbl.style.display = "table";
+      body.innerHTML = loggedMeds.map((item, idx) => `
+        <tr>
+          <td><strong>${item.time}</strong></td>
+          <td>${item.name}</td>
+          <td>${item.dose}</td>
+          <td><span class="tag">${item.scope}</span></td>
+          <td class="no-print"><button class="btn btn-outline" style="padding:2px 7px; font-size:11px;" onclick="removeMed(${idx})">Remove</button></td>
+        </tr>
+      `).join("");
+    }
+
+    // =========================================================================
+    // CORE CLINICAL ENGINE (GCS, PATHWAYS, DIFFERENTIALS, DISPOSITION, HANDOVER)
+    // =========================================================================
+    function getGCS() {
+      const e = parseInt(document.getElementById("gcsE").value, 10);
+      const v = parseInt(document.getElementById("gcsV").value, 10);
+      const m = parseInt(document.getElementById("gcsM").value, 10);
+      return { e, v, m, total: e + v + m };
+    }
+
+    function updateAll() {
+      const gcs = getGCS();
+      const news = calcNEWS2();
+      const age = parseInt(document.getElementById("ptAge").value, 10) || 0;
+      const bm = parseFloat(document.getElementById("bm").value) || 0;
+      const pupils = document.getElementById("pupils").value;
+      const capRefill = document.getElementById("capRefill").value;
+      const sepsisSource = document.getElementById("sepsisSource").checked;
+      const anticoag = document.getElementById("anticoag").checked;
+      const safeguarding = document.getElementById("safeguarding").checked;
+      const ucpStatus = document.getElementById("ucpStatus").value;
+
+      // Update GCS & NEWS2 Badges
+      const gcsBadge = document.getElementById("gcsBadge");
+      gcsBadge.textContent = `GCS: ${gcs.total}/15 (E${gcs.e} V${gcs.v} M${gcs.m})`;
+      gcsBadge.className = "score-pill " + (gcs.total <= 8 ? "pill-red" : gcs.total < 15 ? "pill-amber" : "pill-green");
+
+      const newsBadge = document.getElementById("newsBadge");
+      newsBadge.textContent = `NEWS2: ${news.total} (${news.risk})`;
+      newsBadge.className = "score-pill " + (news.total >= 5 || news.maxSingle === 3 ? "pill-red" : news.total >= 3 ? "pill-amber" : "pill-green");
+
+      document.getElementById("statGcs").textContent = gcs.total;
+      document.getElementById("statNews").textContent = news.total;
+      document.getElementById("statBm").textContent = bm ? bm.toFixed(1) : "—";
+
+      // General Obs Alerts (Hypoglycaemia, Sepsis, Opioids)
+      const obsAlerts = [];
+      const sepsisRedFlag = sepsisSource && (news.total >= 5 || news.sbp <= 90 || news.rr >= 25 || news.hr >= 130 || news.acvpu !== "A" || capRefill === "delayed" || capRefill === "rash");
+      if (bm > 0 && bm < 4.0) obsAlerts.push(`<div class="alert alert-red">🍬 <strong>Hypoglycaemia (BM ${bm} mmol/L):</strong> Treat immediately (Oral Glucose Gel if alert, IM Glucagon 1mg if unable to swallow). Re-test BM in 10–15 mins.</div>`);
+      if (bm >= 15.0) obsAlerts.push(`<div class="alert alert-amber">🩸 <strong>Hyperglycaemia (BM ${bm} mmol/L):</strong> Assess for DKA/HHS (ketones, polyuria, vomiting, Kussmaul breathing, abdominal pain).</div>`);
+      if (sepsisRedFlag) obsAlerts.push(`<div class="alert alert-red">🦠 <strong>RED FLAG SEPSIS:</strong> High NEWS2 / physiological compromise with suspected infection. Urgent ED conveyance + Pre-Alert + High-flow O2 if hypoxic!</div>`);
+      if (pupils === "pinpoint" && news.rr <= 10) obsAlerts.push(`<div class="alert alert-red">💉 <strong>Suspected Opioid Toxicity:</strong> Pinpoint pupils + respiratory depression (RR ${news.rr}). Support airway/ventilation + Naloxone 400mcg IM/IN!</div>`);
+      if (pupils === "unequal") obsAlerts.push(`<div class="alert alert-red">👁️ <strong>Unequal / Blown Pupil:</strong> Critical sign of raised intracranial pressure / herniation — Immediate emergency conveyance + Pre-Alert!</div>`);
+      document.getElementById("obsAlertContainer").innerHTML = obsAlerts.join("");
+
+      // ---- MODULE CALCULATIONS ----
+      // 1. FALLS & SPICT
+      const spictCount = document.querySelectorAll(".spict-check:checked").length;
+      const cfs = parseInt(document.getElementById("cfsScore").value, 10) || 1;
+      const lieTime = document.getElementById("lieTime").value;
+      const fallMob = document.getElementById("fallMob").value;
+      const fallHead = document.getElementById("fallHeadStrike").checked;
+      const fallLOC = document.getElementById("fallLOC").checked;
+      const fallHip = document.getElementById("fallHipPain").checked;
+      const fallNeck = document.getElementById("fallNeckPain").checked;
+      const fallPostural = document.getElementById("fallPostural").checked;
+      const fallRecurrent = document.getElementById("fallRecurrent").checked;
+      const fallHomeUnsafe = document.getElementById("fallHomeUnsafe").checked;
+
+      document.getElementById("spictBadge").textContent = `SPICT: ${spictCount} indicators | CFS ${cfs}`;
+      document.getElementById("spictBadge").className = "score-pill " + (spictCount >= 2 ? "pill-purple" : "pill-blue");
+
+      let fallsAlertHtml = "";
+      if (activeModules.has("falls")) {
+        if (fallHead && anticoag) {
+          fallsAlertHtml += `<div class="alert alert-red">🩸 <strong>HEAD INJURY ON ANTICOAGULANTS:</strong> High risk of intracranial haemorrhage (NICE NG232). Mandatory ED conveyance for CT Head — Do NOT leave at home!</div>`;
+        }
+        if (fallHip) {
+          fallsAlertHtml += `<div class="alert alert-red">🦴 <strong>Suspected #NOF / Pelvic Injury:</strong> Immobilise, offer Entonox/Paracetamol (request Paramedic for IV analgesia/fascia iliaca pathway), convey to ED.</div>`;
+        }
+        if (lieTime === "long") {
+          fallsAlertHtml += `<div class="alert alert-amber">⏱️ <strong>Long Lie (&gt;1 hr):</strong> Screen for rhabdomyolysis, AKI, hypothermia, and pressure injuries. Usually warrants ED conveyance or senior CHUB review.</div>`;
+        }
+        if (spictCount >= 2 || cfs >= 7 || ucpStatus === "palliative") {
+          fallsAlertHtml += `<div class="alert alert-purple">🕊️ <strong>SPICT / High Frailty Positive (SPICT ${spictCount}, CFS ${cfs}):</strong> Check Universal Care Plan (UCP) / ReSPECT. Avoid burdensome ED admission if safe — consider Urgent Community Response (UCR), Frailty Virtual Ward, or Community Palliative Care via Clinical Hub.</div>`;
+        }
+      }
+      document.getElementById("fallsAlert").innerHTML = fallsAlertHtml;
+
+      // 2. TRAUMA & LAS MAJOR TRAUMA TREE
+      const step1Phys = (gcs.total < 14) || (news.sbp < 90) || (news.rr < 10 || news.rr > 29);
+      const step2Anat = document.querySelectorAll(".mtc-anat:checked").length > 0;
+      const step3Concern = document.getElementById("mtcStep3").checked;
+      const airwayComp = document.getElementById("airwayComp").checked;
+      const silverTrauma = document.getElementById("silverTrauma").checked || (activeModules.has("trauma") && age >= 65 && anticoag);
+      const mtcPositive = activeModules.has("trauma") && (step1Phys || step2Anat || step3Concern);
+
+      const step1El = document.getElementById("traumaStep1Status");
+      if (step1Phys) {
+        const reasons = [];
+        if (gcs.total < 14) reasons.push(`GCS ${gcs.total} (<14)`);
+        if (news.sbp < 90) reasons.push(`SBP ${news.sbp} (<90)`);
+        if (news.rr < 10 || news.rr > 29) reasons.push(`RR ${news.rr} (<10 or >29)`);
+        step1El.className = "alert alert-red";
+        step1El.innerHTML = `🚨 <strong>STEP 1 PHYSIOLOGY POSITIVE:</strong> ${reasons.join(", ")} → Triggers LAS Major Trauma Centre (MTC) Bypass!`;
+      } else {
+        step1El.className = "alert alert-green";
+        step1El.innerHTML = `✅ Step 1 Physiology: Negative (GCS ${gcs.total}, SBP ${news.sbp}, RR ${news.rr})`;
+      }
+
+      const mtcBadge = document.getElementById("mtcBadge");
+      if (airwayComp && activeModules.has("trauma")) {
+        mtcBadge.textContent = "DIVERT NEAREST TU (Airway)";
+        mtcBadge.className = "score-pill pill-red";
+      } else if (mtcPositive) {
+        mtcBadge.textContent = "MTC BYPASS POSITIVE";
+        mtcBadge.className = "score-pill pill-red";
+      } else if (silverTrauma && activeModules.has("trauma")) {
+        mtcBadge.textContent = "Silver Trauma Caution";
+        mtcBadge.className = "score-pill pill-amber";
+      } else {
+        mtcBadge.textContent = "Trauma Tree: Negative";
+        mtcBadge.className = "score-pill pill-green";
+      }
+
+      let traumaAlertHtml = "";
+      if (activeModules.has("trauma")) {
+        if (airwayComp) {
+          traumaAlertHtml += `<div class="alert alert-red">🚨 <strong>UNMANAGEABLE AIRWAY:</strong> Divert immediately to nearest Trauma Unit with ATMISTER Pre-Alert!</div>`;
+        } else if (mtcPositive) {
+          traumaAlertHtml += `<div class="alert alert-red">🚁 <strong>LAS MAJOR TRAUMA POSITIVE → MTC BYPASS:</strong> Direct conveyance to London Major Trauma Centre (Royal London, St George's, King's, or St Mary's). Send <strong>ATMISTER Pre-Alert</strong>. Consider early HEMS (PD36) / APPCC (PD30) support &amp; Paramedic for IV TXA (&lt;3h).</div>`;
+        } else if (silverTrauma) {
+          traumaAlertHtml += `<div class="alert alert-amber">👴 <strong>Silver Trauma Alert:</strong> Older adults (&ge;65) can sustain major occult injury from low-energy mechanisms with normal initial vitals. Maintain low threshold for MTC discussion with CHUB/PD30.</div>`;
+        }
+      }
+      document.getElementById("traumaAlert").innerHTML = traumaAlertHtml;
+
+      // 3. STROKE & TIA
+      const fastPos = document.querySelectorAll(".fast-check:checked").length > 0;
+      const beFastExtra = document.querySelectorAll(".befast-extra:checked").length > 0;
+      const strokeStatus = document.getElementById("strokeStatus").value;
+      const onsetHours = document.getElementById("onsetHours").value;
+      const tiaCrescendo = document.getElementById("tiaCrescendo").checked;
+      const tiaAF = document.getElementById("tiaAF").checked;
+      const strokeHeadache = document.getElementById("strokeHeadache").checked;
+      const strokeActive = activeModules.has("stroke") && (fastPos || beFastExtra) && (strokeStatus === "active" || strokeStatus === "fluctuating");
+      const tiaSuspected = activeModules.has("stroke") && (fastPos || beFastExtra) && strokeStatus === "resolved";
+
+      const strokeBadge = document.getElementById("strokeBadge");
+      if (strokeActive) {
+        strokeBadge.textContent = "ACTIVE STROKE → HASU";
+        strokeBadge.className = "score-pill pill-red";
+      } else if (tiaSuspected) {
+        strokeBadge.textContent = "RESOLVED → TIA CONSULT";
+        strokeBadge.className = "score-pill pill-amber";
+      } else {
+        strokeBadge.textContent = "BE-FAST: Negative";
+        strokeBadge.className = "score-pill pill-green";
+      }
+
+      let strokeAlertHtml = "";
+      if (activeModules.has("stroke")) {
+        if (bm > 0 && bm < 4.0) {
+          strokeAlertHtml += `<div class="alert alert-red">⚠️ <strong>Exclude Stroke Mimic:</strong> BM is ${bm} mmol/L! Treat hypoglycaemia immediately and re-assess FAST.</div>`;
+        } else if (strokeActive) {
+          strokeAlertHtml += `<div class="alert alert-red">🚨 <strong>SUSPECTED ACUTE STROKE → LAS HASU PATHWAY:</strong> Initiate Stroke Video Triage / Consult and convey urgently to nearest London <strong>Hyper-Acute Stroke Unit (HASU)</strong> with Pre-Alert. Onset window: <strong>${onsetHours}</strong>. Keep nil by mouth!</div>`;
+        } else if (tiaSuspected) {
+          if (tiaCrescendo || tiaAF) {
+            strokeAlertHtml += `<div class="alert alert-red">⚡ <strong>HIGH-RISK TIA (Crescendo / AF / Anticoagulated):</strong> Do NOT leave without senior Stroke Consult — high early stroke risk; typically requires urgent ED/HASU assessment.</div>`;
+          } else {
+            strokeAlertHtml += `<div class="alert alert-amber">📞 <strong>SUSPECTED RESOLVED TIA:</strong> Contact LAS Stroke Consult / Telemedicine Desk for Rapid-Access TIA Clinic referral (&lt;24h) per NICE NG128. Ensure Aspirin 300mg advice via clinician if appropriate and no bleed risk.</div>`;
+          }
+        }
+        if (strokeHeadache) {
+          strokeAlertHtml += `<div class="alert alert-red">💥 <strong>Thunderclap Headache / Meningism:</strong> High suspicion for Subarachnoid Haemorrhage (SAH) — Urgent ED conveyance + Pre-Alert!</div>`;
+        }
+      }
+      document.getElementById("strokeAlert").innerHTML = strokeAlertHtml;
+
+      // 4. CHEST PAIN / CARDIAC
+      const ecg = document.getElementById("ecgFinding").value;
+      const painChar = document.getElementById("painChar").value;
+      const painRad = document.getElementById("painRad").value;
+      const cpAutonomic = document.getElementById("cpAutonomic").checked;
+      const cpBpDiff = document.getElementById("cpBpDiff").checked;
+      const cpPE = document.getElementById("cpPE").checked;
+
+      const cardiacBadge = document.getElementById("cardiacBadge");
+      if (ecg === "stemi" || ecg === "lbbb") {
+        cardiacBadge.textContent = "STEMI / NEW LBBB → HAC PPCI";
+        cardiacBadge.className = "score-pill pill-red";
+      } else if (ecg === "nstemi" || ecg === "af") {
+        cardiacBadge.textContent = "Abnormal ECG → ED";
+        cardiacBadge.className = "score-pill pill-amber";
+      } else {
+        cardiacBadge.textContent = ecg === "normal" ? "ECG: Normal Sinus" : "ECG: Pending";
+        cardiacBadge.className = "score-pill pill-green";
+      }
+
+      let chestAlertHtml = "";
+      if (activeModules.has("chest")) {
+        if (ecg === "stemi" || ecg === "lbbb") {
+          chestAlertHtml += `<div class="alert alert-red">❤️ <strong>STEMI / NEW LBBB → LONDON HEART ATTACK CENTRE (HAC / PPCI) BYPASS:</strong> Transmit ECG, Pre-Alert HAC, give Aspirin 300mg PO + GTN (if SBP &ge;90) + Entonox (request Paramedic for IV Morphine/Ondansetron).</div>`;
+        }
+        if (painChar === "tearing" || cpBpDiff) {
+          chestAlertHtml += `<div class="alert alert-red">🩸 <strong>RED FLAG — SUSPECTED AORTIC DISSECTION:</strong> Tearing back pain / BP differential! <strong>WITHHOLD ASPIRIN.</strong> Time-critical blue-light conveyance to ED / Vascular Centre + Pre-Alert!</div>`;
+        }
+        if (cpPE) {
+          chestAlertHtml += `<div class="alert alert-amber">🫁 <strong>PE Risk Factors Present:</strong> Consider Pulmonary Embolism — Urgent ED conveyance required.</div>`;
+        }
+      }
+      document.getElementById("chestAlert").innerHTML = chestAlertHtml;
+
+      // 5. BREATHING DIFFICULTIES
+      const respSpeech = document.getElementById("respSpeech").value;
+      const ausc = document.getElementById("auscultation").value;
+      const respAnaph = document.getElementById("respAnaph").checked;
+      const respSilent = document.getElementById("respSilent").checked;
+      const respHx = document.getElementById("respHx").value;
+
+      let respAlertHtml = "";
+      if (activeModules.has("breathing")) {
+        if (respAnaph) {
+          respAlertHtml += `<div class="alert alert-red">💉 <strong>ANAPHYLAXIS PROTOCOL:</strong> Give <strong>Adrenaline 1:1000 500mcg IM</strong> immediately (repeat q5min), High-Flow O2, lie flat with legs raised, Pre-Alert ED!</div>`;
+        }
+        if (respSpeech === "words" || respSilent || ausc === "stridor") {
+          respAlertHtml += `<div class="alert alert-red">🚨 <strong>LIFE-THREATENING RESPIRATORY DISTRESS:</strong> High-flow O2, back-to-back Salbutamol 5mg neb (if wheeze/asthma), request Paramedic/APP backup, Blue-Light ED + Pre-Alert!</div>`;
+        }
+        if (respHx === "copd") {
+          respAlertHtml += `<div class="alert alert-blue">🫁 <strong>COPD Target SpO2 88–92%:</strong> Ensure NEWS2 Scale 2 is selected. Limit O2-driven nebuliser to 6 mins if hypercapnic risk.</div>`;
+        }
+      }
+      document.getElementById("respAlert").innerHTML = respAlertHtml;
+
+      // 6. MENTAL HEALTH
+      const mhReds = document.querySelectorAll(".mh-red:checked").length;
+      const mhOverdose = document.getElementById("mhOverdose").checked;
+      const mhActivePlan = document.getElementById("mhActivePlan").checked;
+      const mhS136 = document.getElementById("mhS136").checked;
+      const mhIntox = document.getElementById("mhIntox").checked;
+      const mcaOutcome = document.getElementById("mcaOutcome").value;
+
+      const mhBadge = document.getElementById("mhBadge");
+      if (mhReds > 0 || mcaOutcome === "lacks") {
+        mhBadge.textContent = "MH Risk: HIGH";
+        mhBadge.className = "score-pill pill-red";
+      } else if (document.getElementById("mhIdeation").checked || mhIntox) {
+        mhBadge.textContent = "MH Risk: Moderate";
+        mhBadge.className = "score-pill pill-amber";
+      } else {
+        mhBadge.textContent = "MH Risk: Low";
+        mhBadge.className = "score-pill pill-purple";
+      }
+
+      let mhAlertHtml = "";
+      if (activeModules.has("mental")) {
+        if (mhOverdose) {
+          mhAlertHtml += `<div class="alert alert-red">💊 <strong>Overdose / Significant Self-Harm:</strong> Mandatory ED conveyance for medical/toxicological clearance (check Toxbase/substance/time ingested).</div>`;
+        }
+        if (mhS136) {
+          mhAlertHtml += `<div class="alert alert-purple">🚔 <strong>Section 136 Pathway:</strong> Ambulance is preferred transport to Health-Based Place of Safety (HBPoS) — convey to ED first ONLY if acute physical/medical need or overdose.</div>`;
+        } else if (mhActivePlan || mcaOutcome === "lacks") {
+          mhAlertHtml += `<div class="alert alert-red">⚠️ <strong>High Risk / Lacks Capacity:</strong> Contact LAS Control Room Mental Health Nurse / MHJRC immediately. Do not leave patient alone if imminent risk of self-harm.</div>`;
+        } else {
+          mhAlertHtml += `<div class="alert alert-blue">📞 <strong>LAS Mental Health Community Options:</strong> Consider LAS Control Room Mental Health Nurse, Mental Health Joint Response Car (MHJRC), or NHS 111 Option 2 (24/7 Borough Crisis Hub) to avoid distressing A&amp;E attendance if medically cleared.</div>`;
+        }
+      }
+      document.getElementById("mhAlert").innerHTML = mhAlertHtml;
+
+      // ---- LIVE DIFFERENTIAL DIAGNOSIS ENGINE ----
+      const ddx = computeDifferentials({
+        gcs, news, age, bm, pupils, capRefill, sepsisSource, anticoag,
+        fallHead, fallLOC, fallHip, fallNeck, fallPostural, lieTime, spictCount, cfs,
+        mtcPositive, silverTrauma,
+        fastPos, beFastExtra, strokeActive, tiaSuspected, strokeHeadache,
+        ecg, painChar, painRad, cpAutonomic, cpBpDiff, cpPE,
+        respSpeech, ausc, respAnaph, respHx,
+        mhOverdose, mhActivePlan, mhIntox
+      });
+      renderDifferentials(ddx);
+
+      // ---- LIVE LAS DISPOSITION & TAXI / NON-CONVEYANCE ENGINE ----
+      computeDisposition({
+        gcs, news, age, bm, pupils, sepsisRedFlag, anticoag, safeguarding, ucpStatus,
+        fallHead, fallLOC, fallHip, fallNeck, fallMob, lieTime, fallHomeUnsafe, spictCount, cfs,
+        mtcPositive, airwayComp, silverTrauma,
+        strokeActive, tiaSuspected, tiaCrescendo, tiaAF, strokeHeadache,
+        ecg, painChar, cpBpDiff, cpPE, cpAutonomic,
+        respAnaph, respSpeech, respSilent, ausc,
+        mhOverdose, mhActivePlan, mhS136, mhReds, mhIntox, mcaOutcome
+      });
+
+      // ---- LIVE HANDOVER GENERATOR ----
+      generateHandover(gcs, news, ddx, mtcPositive, strokeActive, ecg);
+
+      checkMedSafety();
+    }
+
+    // =========================================================================
+    // DIFFERENTIAL DIAGNOSIS ENGINE
+    // =========================================================================
+    function computeDifferentials(ctx) {
+      const list = [];
+      const add = (name, priority, badgeClass, why, action) => {
+        if (!list.some(x => x.name === name)) list.push({ name, priority, badgeClass, why, action });
+      };
+
+      // Universal Red Flags
+      if (ctx.bm > 0 && ctx.bm < 4.0) {
+        add("Hypoglycaemia (Primary / Stroke Mimic)", 100, "pill-red", `BM ${ctx.bm} mmol/L`, "Oral Glucose Gel or IM Glucagon 1mg immediately; re-test in 10–15 min.");
+      }
+      if (ctx.sepsisSource && (ctx.news.total >= 5 || ctx.news.temp >= 38.1 || ctx.news.temp <= 35.5 || ctx.news.hr >= 110)) {
+        add("Sepsis / Systemic Infection", 95, "pill-red", `Suspected infection + NEWS2 ${ctx.news.total} (Temp ${ctx.news.temp}°C, HR ${ctx.news.hr})`, "Sepsis Red Flag screen; urgent ED conveyance + Pre-Alert.");
+      }
+      if (ctx.pupils === "pinpoint" && ctx.news.rr <= 10) {
+        add("Opioid Toxicity / Overdose", 98, "pill-red", `Pinpoint pupils + RR ${ctx.news.rr}`, "Airway support, BVM if needed, Naloxone 400mcg IM/IN.");
+      }
+
+      // Falls & Frailty
+      if (activeModules.has("falls")) {
+        if (ctx.fallHead && ctx.anticoag) {
+          add("Intracranial Haemorrhage / Subdural Haematoma", 96, "pill-red", "Head strike while on anticoagulants", "Must-Not-Miss: Mandatory ED conveyance for CT Head.");
+        } else if (ctx.fallHead || ctx.gcs.total < 15) {
+          add("Traumatic Brain Injury / Concussion", 80, "pill-amber", "Head strike or altered GCS after fall", "Neuro obs q15m; NICE head injury conveyance criteria.");
+        }
+        if (ctx.fallHip) {
+          add("Neck of Femur (#NOF) / Pelvic Fracture", 92, "pill-red", "Hip/groin pain or limb deformity post-fall", "Analgesia (Entonox/Paracetamol), immobilise, convey to ED.");
+        }
+        if (ctx.fallLOC || ctx.fallPostural) {
+          add("Cardiac Syncope / Orthostatic Hypotension", 78, "pill-amber", "Pre-fall LOC/syncope or postural BP drop", "12-Lead ECG to exclude arrhythmia/heart block; review antihypertensives.");
+        }
+        if (ctx.lieTime === "long") {
+          add("Rhabdomyolysis / Acute Kidney Injury / Hypothermia", 82, "pill-amber", "Prolonged lie on floor (>1 hour)", "Check temp, skin integrity, convey for CK/U&E bloods.");
+        }
+        if (ctx.spictCount >= 2 || ctx.cfs >= 7) {
+          add("Frailty Decompensation / End-of-Life Decline", 70, "pill-purple", `SPICT ${ctx.spictCount} indicators, CFS ${ctx.cfs}`, "Check UCP/ReSPECT; consider UCR / Community Palliative Care.");
+        }
+      }
+
+      // Trauma
+      if (activeModules.has("trauma")) {
+        if (ctx.mtcPositive) {
+          add("Major Trauma / Haemorrhagic Shock / Internal Injury", 99, "pill-red", "LAS Major Trauma Decision Tree Positive", "MTC Bypass + ATMISTER Pre-Alert + Control haemorrhage + HEMS/APPCC.");
+        }
+        if (ctx.fallNeck || document.getElementById("pelvisBinder").value === "cspine") {
+          add("Cervical / Thoracolumbar Spinal Injury", 88, "pill-red", "Spinal tenderness / neuro deficit / high-energy MOI", "C-spine immobilisation (MILS), log roll, neurovascular check.");
+        }
+        if (ctx.silverTrauma) {
+          add("Occult Silver Trauma (Rib # / Pelvic # / SDH)", 84, "pill-amber", "Older adult trauma with risk of masked injury", "Low threshold for ED/MTC discussion with CHUB.");
+        }
+      }
+
+      // Stroke & TIA
+      if (activeModules.has("stroke")) {
+        if (ctx.strokeActive) {
+          add("Acute Ischaemic / Haemorrhagic Stroke", 99, "pill-red", "Active BE-FAST neurological deficit", "Direct HASU Bypass + Stroke Video Consult + Pre-Alert. Nil by mouth.");
+        }
+        if (ctx.tiaSuspected) {
+          add("Transient Ischaemic Attack (TIA)", 88, "pill-amber", "Resolved focal neurological deficit", "LAS Stroke Consult for Rapid-Access TIA Clinic (<24h) or ED if high-risk.");
+        }
+        if (ctx.strokeHeadache) {
+          add("Subarachnoid Haemorrhage (SAH)", 97, "pill-red", "Sudden thunderclap headache / meningism", "Time-critical ED conveyance + Pre-Alert.");
+        }
+        if (document.getElementById("strokeSeizure").checked) {
+          add("Post-Ictal State / Todd's Paresis (Stroke Mimic)", 75, "pill-blue", "Witnessed seizure prior to focal weakness", "Verify with Stroke Consult; convey to ED if first seizure or incomplete recovery.");
+        }
+      }
+
+      // Chest Pain
+      if (activeModules.has("chest")) {
+        if (ctx.ecg === "stemi" || ctx.ecg === "lbbb") {
+          add("ST-Elevation Myocardial Infarction (STEMI)", 100, "pill-red", "12-Lead ECG shows STEMI / New LBBB", "HAC / PPCI Bypass + Pre-Alert + Aspirin 300mg + GTN (if SBP≥90).");
+        } else if (ctx.ecg === "nstemi" || ctx.cpAutonomic || ctx.painChar === "crushing") {
+          add("Acute Coronary Syndrome (NSTEMI / Unstable Angina)", 90, "pill-red", "Cardiac-sounding pain / autonomic signs / ischaemic ECG", "Aspirin 300mg, GTN, serial 12-Lead ECG, convey to ED.");
+        }
+        if (ctx.painChar === "tearing" || ctx.cpBpDiff) {
+          add("Acute Aortic Dissection (Must-Not-Miss)", 99, "pill-red", "Tearing interscapular pain or BP differential >20mmHg", "WITHHOLD Aspirin! Blue-light ED/Vascular Pre-Alert.");
+        }
+        if (ctx.cpPE || ctx.painChar === "pleuritic") {
+          add("Pulmonary Embolism (PE)", 86, "pill-red", "Pleuritic chest pain / PE risk factors / tachycardia or hypoxia", "Oxygen if hypoxic; urgent ED conveyance.");
+        }
+        if (document.getElementById("cpPositional").checked) {
+          add("Acute Pericarditis", 72, "pill-amber", "Positional chest pain relieved by leaning forward", "12-Lead ECG (saddle ST elevation); convey to ED.");
+        }
+        if (ctx.painChar === "reproducible" && ctx.ecg === "normal" && !ctx.cpAutonomic) {
+          add("Musculoskeletal / Costochondritis (Diagnosis of Exclusion)", 45, "pill-blue", "Reproducible chest wall tenderness, normal ECG", "Ensure ACS/PE excluded; consider GP/UTC if completely stable.");
+        }
+      }
+
+      // Breathing
+      if (activeModules.has("breathing")) {
+        if (ctx.respAnaph) {
+          add("Anaphylaxis", 100, "pill-red", "Acute ABC compromise + allergic/skin features", "IM Adrenaline 500mcg immediately + O2 + ED Pre-Alert.");
+        }
+        if (ctx.ausc === "wheeze" && ctx.respHx === "asthma") {
+          add("Acute Asthma Exacerbation", 92, "pill-red", "Known asthma + wheeze / increased work of breathing", "Salbutamol 5mg neb (O2-driven), O2 target 94–98%, convey to ED.");
+        }
+        if (ctx.respHx === "copd") {
+          add("Acute Exacerbation of COPD (AECOPD)", 90, "pill-amber", "Known COPD + dyspnoea / wheeze", "Titrate O2 88–92%, Salbutamol neb (6 min O2 limit), assess for Type 2 Resp Failure.");
+        }
+        if (ctx.ausc === "bibasal" || document.getElementById("respOrthopnoea").checked) {
+          add("Acute Left Ventricular Failure (LVF) / Pulmonary Oedema", 91, "pill-red", "Bibasal crackles / orthopnoea / heart failure history", "Sit upright, O2 if hypoxic, GTN spray (if SBP≥90), urgent ED.");
+        }
+        if (ctx.ausc === "focal" || document.getElementById("respSputum").checked) {
+          add("Community-Acquired Pneumonia / LRTI", 82, "pill-amber", "Focal crackles / productive sputum / fever", "Screen for Red Flag Sepsis; ED conveyance if NEWS2 elevated.");
+        }
+        if (ctx.ausc === "unilateral") {
+          add("Pneumothorax (Assess for Tension!)", 95, "pill-red", "Reduced/absent unilateral air entry", "NO Entonox! High-flow O2; if hypotensive/tracheal shift → request Paramedic/APP immediately!");
+        }
+      }
+
+      // Mental Health
+      if (activeModules.has("mental")) {
+        if (ctx.mhOverdose) {
+          add("Acute Deliberate Self-Poisoning / Overdose", 96, "pill-red", "Reported overdose / self-harm ingestion", "Mandatory ED conveyance; identify agent, dose & time.");
+        }
+        if (ctx.mhActivePlan) {
+          add("Acute Suicidal Crisis", 93, "pill-red", "Active suicidal intent with plan/means", "Never leave alone; LAS MH Nurse / MHJRC / ED or s136 HBPoS.");
+        }
+        if (ctx.mhIntox && ctx.gcs.total < 15) {
+          add("Acute Intoxication vs Organic Delirium / Head Injury", 80, "pill-amber", "Intoxication with reduced GCS", "Never assume alcohol alone — check BM, pupils, head injury.");
+        }
+        if (document.getElementById("mhIdeation").checked && !ctx.mhActivePlan && !ctx.mhOverdose) {
+          add("Mental Health Distress / Anxiety Crisis", 65, "pill-purple", "Passive distress without immediate plan/medical emergency", "Consult LAS MH Nurse / NHS 111 Option 2 Crisis Hub.");
+        }
+      }
+
+      list.sort((a, b) => b.priority - a.priority);
+      return list;
+    }
+
+    function renderDifferentials(ddx) {
+      const container = document.getElementById("ddxList");
+      document.getElementById("ddxCount").textContent = `${ddx.length} Active`;
+      if (!ddx.length) {
+        container.innerHTML = `<p style="font-size:12.5px; color:var(--text-muted);">No high-risk differentials triggered yet. Select a clinical module or enter abnormal findings to see live differentials.</p>`;
+        return;
+      }
+      container.innerHTML = ddx.map(item => `
+        <div class="ddx-item">
+          <div class="ddx-top">
+            <span class="ddx-name">${item.name}</span>
+            <span class="score-pill ${item.badgeClass}" style="font-size:10.5px; padding:2px 7px;">
+              ${item.priority >= 90 ? "HIGH / RED FLAG" : item.priority >= 75 ? "MODERATE" : "CONSIDER"}
+            </span>
+          </div>
+          <div class="ddx-why"><strong>Trigger:</strong> ${item.why}</div>
+          <div class="ddx-action">→ ${item.action}</div>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // LAS DISPOSITION, TAXI & NON-CONVEYANCE ENGINE
+    // =========================================================================
+    function computeDisposition(ctx) {
+      const reasons = [];
+      let level = "green"; // red, amber, blue, green
+      let title = "✅ Safe to Consider Non-Conveyance (See & Treat)";
+      let desc = "Observations are stable (NEWS2 low) and no acute red flags are present. Confirm capacity, social safety, and provide written safety netting.";
+
+      const canSit = document.getElementById("canSit").checked;
+      const noMonitoring = document.getElementById("noMonitoring").checked;
+      const hasSupport = document.getElementById("hasSupport").checked;
+
+      // 1. PRIORITY 1: SPECIALIST BYPASS OR BLUE-LIGHT RESUS
+      if (ctx.airwayComp) {
+        level = "red"; title = "🚨 DIVERT NEAREST TRAUMA UNIT + PRE-ALERT";
+        desc = "Unmanageable airway compromise takes priority over MTC bypass.";
+        reasons.push("Unmanageable airway compromise");
+      } else if (ctx.mtcPositive) {
+        level = "red"; title = "🚁 MAJOR TRAUMA CENTRE (MTC) BYPASS + PRE-ALERT";
+        desc = "Patient meets LAS Major Trauma Decision Tree criteria. Direct conveyance to London MTC with ATMISTER Pre-Alert.";
+        reasons.push("LAS Major Trauma Decision Tree Positive");
+      } else if (ctx.strokeActive) {
+        level = "red"; title = "🧠 HYPER-ACUTE STROKE UNIT (HASU) BYPASS + PRE-ALERT";
+        desc = "Active BE-FAST neurological deficit. Contact LAS Stroke Video Triage & convey urgently to nearest HASU.";
+        reasons.push("Active Stroke / BE-FAST Positive");
+      } else if (activeModules.has("chest") && (ctx.ecg === "stemi" || ctx.ecg === "lbbb")) {
+        level = "red"; title = "❤️ HEART ATTACK CENTRE (HAC / PPCI) BYPASS + PRE-ALERT";
+        desc = "STEMI / New LBBB on 12-Lead ECG. Transmit ECG & convey urgently to London HAC.";
+        reasons.push("STEMI / New LBBB criteria");
+      } else if (
+        ctx.gcs.total < 14 || ctx.news.total >= 5 || ctx.news.maxSingle === 3 ||
+        ctx.sepsisRedFlag || ctx.respAnaph || ctx.respSpeech === "words" || ctx.respSilent ||
+        ctx.pupils === "unequal" || ctx.strokeHeadache || (activeModules.has("chest") && (ctx.painChar === "tearing" || ctx.cpBpDiff))
+      ) {
+        level = "red"; title = "🚨 EMERGENCY AMBULANCE CONVEYANCE TO ED (+ PRE-ALERT)";
+        desc = "High physiological acuity or time-critical red flag detected. Blue-light conveyance to nearest Emergency Department.";
+        if (ctx.news.total >= 5 || ctx.news.maxSingle === 3) reasons.push(`High NEWS2 (${ctx.news.total}, max single param ${ctx.news.maxSingle})`);
+        if (ctx.gcs.total < 14) reasons.push(`Reduced GCS (${ctx.gcs.total}/15)`);
+        if (ctx.sepsisRedFlag) reasons.push("Red Flag Sepsis");
+        if (ctx.respAnaph) reasons.push("Anaphylaxis");
+        if (ctx.painChar === "tearing" || ctx.cpBpDiff) reasons.push("Suspected Aortic Dissection");
+        if (ctx.strokeHeadache) reasons.push("Thunderclap Headache / SAH");
+      }
+      // 2. PRIORITY 2: STANDARD AMBULANCE CONVEYANCE (ED / HBPoS)
+      else if (
+        (activeModules.has("falls") && ((ctx.fallHead && ctx.anticoag) || ctx.fallHip || ctx.fallNeck || ctx.lieTime === "long" || ctx.fallMob === "unable")) ||
+        (activeModules.has("chest") && (ctx.ecg === "nstemi" || ctx.ecg === "af" || ctx.cpPE || ctx.cpAutonomic)) ||
+        (activeModules.has("stroke") && ctx.tiaSuspected && (ctx.tiaCrescendo || ctx.tiaAF)) ||
+        (activeModules.has("mental") && (ctx.mhOverdose || ctx.mhActivePlan || ctx.mhS136 || ctx.mcaOutcome === "lacks")) ||
+        ctx.news.total >= 3 || ctx.silverTrauma || !canSit || !noMonitoring
+      ) {
+        level = "amber";
+        if (activeModules.has("mental") && ctx.mhS136 && !ctx.mhOverdose) {
+          title = "🚑 AMBULANCE CONVEYANCE TO HBPoS (Section 136)";
+          desc = "Preferred LAS transport to Health-Based Place of Safety. Ensure physical health stability.";
+        } else {
+          title = "🚑 STANDARD AMBULANCE CONVEYANCE TO ED";
+          desc = "Clinical risk, injury, or monitoring/mobility needs require ambulance conveyance rather than taxi or discharge at scene.";
+        }
+        if (ctx.fallHead && ctx.anticoag) reasons.push("Head strike on anticoagulants (CT Head required)");
+        if (ctx.fallHip || ctx.fallNeck) reasons.push("Suspected #NOF or spinal injury");
+        if (ctx.lieTime === "long") reasons.push("Long lie (>1 hr) rhabdomyolysis risk");
+        if (ctx.fallMob === "unable") reasons.push("Unable to weight-bear / mobilise");
+        if (ctx.news.total >= 3) reasons.push(`Elevated NEWS2 (${ctx.news.total})`);
+        if (ctx.mhOverdose) reasons.push("Overdose requires medical/toxicological clearance");
+        if (ctx.mhActivePlan) reasons.push("Active suicidal intent/plan");
+        if (ctx.mcaOutcome === "lacks") reasons.push("Lacks mental capacity (Best Interests)");
+        if (!canSit || !noMonitoring) reasons.push("Requires stretcher/monitoring/mobility support");
+      }
+      // 3. PRIORITY 3: LAS TAXI / ALTERNATIVE TRANSPORT ELIGIBLE
+      else if (
+        (activeModules.has("stroke") && ctx.tiaSuspected) ||
+        (activeModules.has("falls") && (ctx.fallHead || ctx.fallLOC || ctx.fallMob === "reduced")) ||
+        (activeModules.has("trauma") && !ctx.mtcPositive) ||
+        (activeModules.has("chest") && ctx.ecg === "normal") ||
+        (activeModules.has("breathing") && ctx.news.total <= 2)
+      ) {
+        if (canSit && noMonitoring && ctx.gcs.total === 15 && ctx.news.total <= 2 && !ctx.safeguarding && !ctx.mhIntox && ctx.mcaOutcome === "has") {
+          level = "blue";
+          title = "🚕 ELIGIBLE FOR LAS TAXI / OWN TRANSPORT (ED / UTC / TIA Clinic)";
+          desc = "Patient requires clinical review (ED, UTC, or Rapid-Access TIA Clinic) but is physiologically stable (NEWS2 0–2, GCS 15), self-mobilising, and needs no ambulance monitoring or analgesia.";
+          reasons.push("NEWS2 ≤ 2 & GCS 15 — clinically stable");
+          reasons.push("Able to sit upright & self-mobilise into standard vehicle");
+          reasons.push("No ongoing O2, monitoring, safeguarding, or intoxication exclusion");
+          if (ctx.tiaSuspected) reasons.push("Consult LAS Stroke Desk for Rapid-Access TIA Clinic (<24h)");
+        } else {
+          level = "amber";
+          title = "🚑 AMBULANCE CONVEYANCE (Excluded from Taxi)";
+          desc = "Does not meet LAS Taxi safety criteria (check mobility, safeguarding, intoxication, or capacity).";
+          reasons.push("Excluded from taxi due to safety/support criteria");
+        }
+      }
+      // 4. PRIORITY 4: SAFE TO LEAVE AT HOME / COMMUNITY REFERRAL
+      else {
+        level = "green";
+        if (ctx.spictCount >= 2 || ctx.ucpStatus === "palliative" || ctx.cfs >= 7) {
+          title = "🕊️ NON-CONVEYANCE — COMMUNITY PALLIATIVE / UCR REFERRAL";
+          desc = "High frailty / SPICT positive with stable acute obs. Align with UCP/ReSPECT; refer to Urgent Community Response (UCR), GP, or Palliative Team.";
+        } else if (activeModules.has("mental")) {
+          title = "🧩 NON-CONVEYANCE — MH CRISIS / NHS 111 OPTION 2";
+          desc = "Low immediate physical/suicidal risk with capacity. Coordinate with LAS Control Room MH Nurse or 111 Option 2 Crisis Hub.";
+        } else if (!hasSupport || ctx.safeguarding) {
+          level = "amber";
+          title = "⚠️ REVIEW SOCIAL SAFETY / SAFEGUARDING BEFORE DISCHARGE";
+          desc = "Clinically stable, but safeguarding or lack of home support flagged — discuss with Clinical Hub (CHUB) / Social Care.";
+          reasons.push("Safeguarding or lack of home support flagged");
+        } else {
+          reasons.push("NEWS2 0–2, GCS 15, capacity confirmed, no red flags");
+          reasons.push("Ensure verbal & written safety netting documented");
+        }
+      }
+
+      const banner = document.getElementById("dispBanner");
+      banner.className = `disp-banner disp-${level}`;
+      banner.innerHTML = `<h3>${title}</h3><p>${desc}</p>`;
+
+      const acuityPill = document.getElementById("acuityPill");
+      acuityPill.className = `score-pill pill-${level}`;
+      acuityPill.textContent = level === "red" ? "TIME-CRITICAL" : level === "amber" ? "CONVEY / REVIEW" : level === "blue" ? "TAXI / UTC" : "STABLE / HOME";
+
+      document.getElementById("dispReasons").innerHTML = reasons.length
+        ? `<strong>Key Decision Drivers:</strong><ul style="margin:4px 0 0 16px;">${reasons.map(r => `<li>${r}</li>`).join("")}</ul>`
+        : "";
+    }
+
+    // =========================================================================
+    // HANDOVER GENERATOR (ATMISTER / SBAR)
+    // =========================================================================
+    function generateHandover(gcs, news, ddx, mtcPositive, strokeActive, ecg) {
+      const cad = document.getElementById("cadRef").value || "N/A";
+      const age = document.getElementById("ptAge").value || "?";
+      const sex = document.getElementById("ptSex").value || "";
+      const pc = document.getElementById("pcText").value || "Not documented";
+      const allergies = document.getElementById("allergies").value || "NKDA";
+      const pmh = document.getElementById("pmh").value || "None documented";
+      const meds = document.getElementById("regMeds").value || "None documented";
+      const bm = document.getElementById("bm").value || "?";
+      const pain = document.getElementById("painScore").value || "0";
+      const dispTitle = document.querySelector("#dispBanner h3").textContent;
+      const chub = document.getElementById("chubRef").value;
+
+      const isPreAlert = mtcPositive || strokeActive || ecg === "stemi" || news.total >= 5 || news.maxSingle === 3;
+      const header = isPreAlert ? "=== LAS PRE-ALERT (ATMISTER / ASHICE) ===" : "=== LAS EMT/AAP ePCR HANDOVER (SBAR) ===";
+
+      const medsGiven = loggedMeds.length
+        ? loggedMeds.map(m => `  - ${m.time}: ${m.name} (${m.dose})`).join("\n")
+        : "  - None administered";
+
+      const topDdx = ddx.slice(0, 3).map(d => d.name).join("; ") || "Under assessment";
+
+      const text = `${header}
+Ref: ${cad} | Age/Sex: ${age} ${sex}
+PC/HPC: ${pc}
+Active Modules: ${Array.from(activeModules).join(", ").toUpperCase() || "General"}
+
+VITAL SIGNS & ACUITY:
+- GCS: ${gcs.total}/15 (E${gcs.e} V${gcs.v} M${gcs.m}) | ACVPU: ${news.acvpu}
+- NEWS2: ${news.total} (${news.risk})
+- RR: ${news.rr}/min | SpO2: ${news.spo2}% (${news.onO2 ? "On O2" : "Room Air"})
+- BP: ${news.sbp}/${document.getElementById("dbp").value || "?"} mmHg | HR: ${news.hr} bpm | Temp: ${news.temp}°C
+- BM: ${bm} mmol/L | Pain: ${pain}/10 | Pupils: ${document.getElementById("pupils").value}
+
+WORKING / DIFFERENTIAL DIAGNOSES:
+- ${topDdx}
+
+TREATMENT / EMT MEDS GIVEN:
+${medsGiven}
+
+BACKGROUND (SAMPLE):
+- Allergies: ${allergies} | PMH: ${pmh}
+- Regular Meds: ${meds}
+- UCP/ReSPECT: ${document.getElementById("ucpStatus").options[document.getElementById("ucpStatus").selectedIndex].text}
+
+DISPOSITION & PATHWAY:
+- Recommended: ${dispTitle}${chub ? `\n- CHUB/Consult: ${chub}` : ""}
+- Safety Netting Given: ${document.getElementById("safetyNetGiven").checked ? "Yes (Verbal & Written)" : "Pending"}`;
+
+      document.getElementById("handoverBox").textContent = text;
+    }
+
+    function copyHandover() {
+      const txt = document.getElementById("handoverBox").textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        alert("Handover summary copied to clipboard!");
+      }).catch(() => {
+        alert("Unable to auto-copy — please select and copy from the Handover box.");
+      });
+    }
+
+    // =========================================================================
+    // DEMO SCENARIOS & RESET
+    // =========================================================================
+    function resetForm(silent = false) {
+      document.querySelectorAll("input[type='text'], textarea").forEach(el => el.value = "");
+      document.querySelectorAll("input[type='checkbox']").forEach(el => el.checked = false);
+      document.getElementById("canSit").checked = true;
+      document.getElementById("noMonitoring").checked = true;
+      document.getElementById("hasSupport").checked = true;
+
+      document.getElementById("ptAge").value = "";
+      document.getElementById("ptSex").value = "";
+      document.getElementById("ucpStatus").value = "none";
+      document.getElementById("gcsE").value = "4";
+      document.getElementById("gcsV").value = "5";
+      document.getElementById("gcsM").value = "6";
+      document.getElementById("pupils").value = "PEARL";
+      document.getElementById("rr").value = "16";
+      document.getElementById("spo2").value = "98";
+      document.getElementById("spo2Scale").value = "1";
+      document.getElementById("onO2").value = "air";
+      document.getElementById("sbp").value = "124";
+      document.getElementById("dbp").value = "76";
+      document.getElementById("hr").value = "78";
+      document.getElementById("temp").value = "36.8";
+      document.getElementById("acvpu").value = "A";
+      document.getElementById("bm").value = "5.6";
+      document.getElementById("painScore").value = "0";
+      document.getElementById("capRefill").value = "normal";
+      document.getElementById("ecgFinding").value = "none";
+      document.getElementById("mcaStage1").value = "no";
+      document.getElementById("mcaOutcome").value = "has";
+      document.getElementById("finalDisp").value = "auto";
+      document.getElementById("lieTime").value = "short";
+      document.getElementById("fallMob").value = "baseline";
+      document.getElementById("respSpeech").value = "full";
+      document.getElementById("auscultation").value = "clear";
+      document.getElementById("respHx").value = "none";
+
+      loggedMeds = [];
+      renderMedsTable();
+      setModules([]);
+      if (!silent) updateAll();
+    }
+
+    function loadDemo(type) {
+      resetForm(true);
+      if (type === "faller") {
+        document.getElementById("cadRef").value = "DEMO-FALL-01";
+        document.getElementById("ptAge").value = "82";
+        document.getElementById("ptSex").value = "Female";
+        document.getElementById("pcText").value = "82F mechanical trip on rug at home. Struck right forehead on cabinet, small haematoma, denies LOC. On Apixaban for AF.";
+        document.getElementById("pmh").value = "AF, Osteoarthritis, Mild Frailty";
+        document.getElementById("regMeds").value = "Apixaban 5mg BD, Bisoprolol";
+        document.getElementById("anticoag").checked = true;
+        document.getElementById("cfsScore").value = "6";
+        document.getElementById("fallHeadStrike").checked = true;
+        document.getElementById("fallRecurrent").checked = true;
+        setModules(["falls"]);
+      } else if (type === "trauma") {
+        document.getElementById("cadRef").value = "DEMO-MTC-02";
+        document.getElementById("ptAge").value = "29";
+        document.getElementById("ptSex").value = "Male";
+        document.getElementById("pcText").value = "29M motorcyclist vs car at ~40mph. Open right tibial fracture, pale/clammy, confused.";
+        document.getElementById("gcsE").value = "3";
+        document.getElementById("gcsV").value = "4";
+        document.getElementById("gcsM").value = "6";
+        document.getElementById("acvpu").value = "C";
+        document.getElementById("rr").value = "26";
+        document.getElementById("sbp").value = "84";
+        document.getElementById("hr").value = "128";
+        document.getElementById("painScore").value = "9";
+        document.getElementById("moi").value = "rtc";
+        document.getElementById("canSit").checked = false;
+        document.getElementById("noMonitoring").checked = false;
+        document.querySelectorAll(".mtc-anat")[5].checked = true; // Open fracture
+        setModules(["trauma"]);
+      } else if (type === "stroke") {
+        document.getElementById("cadRef").value = "DEMO-HASU-03";
+        document.getElementById("ptAge").value = "68";
+        document.getElementById("ptSex").value = "Male";
+        document.getElementById("pcText").value = "68M sudden onset left-sided facial droop, left arm drift, and slurred speech noticed by wife 50 minutes ago.";
+        document.getElementById("sbp").value = "168";
+        document.getElementById("bm").value = "6.2";
+        document.getElementById("fastFace").checked = true;
+        document.getElementById("fastArm").checked = true;
+        document.getElementById("fastSpeech").checked = true;
+        document.getElementById("strokeStatus").value = "active";
+        document.getElementById("onsetHours").value = "lt4.5";
+        setModules(["stroke"]);
+      } else if (type === "tia") {
+        document.getElementById("cadRef").value = "DEMO-TIA-04";
+        document.getElementById("ptAge").value = "64";
+        document.getElementById("ptSex").value = "Female";
+        document.getElementById("pcText").value = "64F had 15 minutes of slurred speech and right hand weakness 2 hours ago. Completely resolved prior to LAS arrival. First episode.";
+        document.getElementById("fastSpeech").checked = true;
+        document.getElementById("strokeStatus").value = "resolved";
+        document.getElementById("onsetHours").value = "lt4.5";
+        setModules(["stroke"]);
+      } else if (type === "chest") {
+        document.getElementById("cadRef").value = "DEMO-PPCI-05";
+        document.getElementById("ptAge").value = "59";
+        document.getElementById("ptSex").value = "Male";
+        document.getElementById("pcText").value = "59M central crushing chest pain radiating to left arm and jaw for 40 mins, clammy and nauseous. 12-Lead shows anterior ST elevation.";
+        document.getElementById("hr").value = "102";
+        document.getElementById("sbp").value = "138";
+        document.getElementById("painScore").value = "8";
+        document.getElementById("ecgFinding").value = "stemi";
+        document.getElementById("painChar").value = "crushing";
+        document.getElementById("painRad").value = "arm_jaw";
+        document.getElementById("cpAutonomic").checked = true;
+        document.getElementById("cpRiskFactors").checked = true;
+        setModules(["chest"]);
+      } else if (type === "asthma") {
+        document.getElementById("cadRef").value = "DEMO-RESP-06";
+        document.getElementById("ptAge").value = "24";
+        document.getElementById("ptSex").value = "Female";
+        document.getElementById("pcText").value = "24F known asthmatic with worsening SOB and wheeze since last night, minimal relief from blue inhaler. Speaking in short phrases.";
+        document.getElementById("rr").value = "28";
+        document.getElementById("spo2").value = "91";
+        document.getElementById("hr").value = "122";
+        document.getElementById("respSpeech").value = "short";
+        document.getElementById("auscultation").value = "wheeze";
+        document.getElementById("respHx").value = "asthma";
+        setModules(["breathing"]);
+      } else if (type === "mh") {
+        document.getElementById("cadRef").value = "DEMO-MH-07";
+        document.getElementById("ptAge").value = "34";
+        document.getElementById("ptSex").value = "Male";
+        document.getElementById("pcText").value = "34M called 999 feeling overwhelmed with passive suicidal thoughts after job loss. Denies overdose, no active plan/means, keen to speak to crisis team.";
+        document.getElementById("mhIdeation").checked = true;
+        document.getElementById("mhProtective").checked = true;
+        document.getElementById("mhConsult").value = "crisis111";
+        setModules(["mental"]);
+      } else if (type === "taxi") {
+        document.getElementById("cadRef").value = "DEMO-TAXI-08";
+        document.getElementById("ptAge").value = "38";
+        document.getElementById("ptSex").value = "Male";
+        document.getElementById("pcText").value = "38M tripped playing football, isolated swollen painful right wrist (closed, neurovascularly intact). Needs X-ray at UTC.";
+        document.getElementById("painScore").value = "4";
+        document.getElementById("moi").value = "assault";
+        setModules(["trauma"]);
+      }
+      updateAll();
+    }
+
+    // Initialize
+    showMedInfo();
+    updateAll();
+  </script>
+</body>
+</html>
