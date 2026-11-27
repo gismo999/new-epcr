@@ -2,7 +2,14 @@
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LAS ePCR" />
+  <meta name="theme-color" content="#00543a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23007a53'/%3E%3Crect x='50' y='24' width='28' height='80' rx='6' fill='%23ffd100'/%3E%3Crect x='24' y='50' width='80' height='28' rx='6' fill='%23ffd100'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23007a53'/%3E%3Crect x='50' y='24' width='28' height='80' rx='6' fill='%23ffd100'/%3E%3Crect x='24' y='50' width='80' height='28' rx='6' fill='%23ffd100'/%3E%3C/svg%3E" />
   <title>LAS EMT / AAP Clinical ePCR &amp; JRCALC Decision Support</title>
   <style>
     :root {
@@ -35,8 +42,8 @@
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: rgba(0, 122, 83, 0.14); }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background: radial-gradient(circle at 12% 0%, #e0f2fe 0%, transparent 40%), radial-gradient(circle at 88% 8%, #dcfce7 0%, transparent 38%), var(--bg);
@@ -44,6 +51,10 @@
       color: var(--text);
       line-height: 1.48;
       font-size: 14px;
+      overscroll-behavior-y: none;
+    }
+    button, label, select, input, textarea, .pc-card, .branch-toggle, .check-item, .chip-btn, .ask-pill, .ans-bubble, .qb, .jtab, .flip-btn {
+      touch-action: manipulation;
     }
 
     /* Top Header (Frosted Bubble Glass) */
@@ -52,7 +63,7 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       color: #fff;
-      padding: 12px 22px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(22px + env(safe-area-inset-right, 0px)) 12px calc(22px + env(safe-area-inset-left, 0px));
       position: sticky;
       top: 0;
       z-index: 100;
@@ -146,15 +157,21 @@
     .layout {
       max-width: 1580px;
       margin: 16px auto 48px;
-      padding: 0 18px;
+      padding: 0 calc(18px + env(safe-area-inset-right, 0px)) 0 calc(18px + env(safe-area-inset-left, 0px));
       display: grid;
       grid-template-columns: minmax(0, 1.75fr) minmax(355px, 1fr);
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 1120px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { position: static !important; }
+    @media (max-width: 1220px) and (min-width: 960px) {
+      .layout {
+        grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+        gap: 16px;
+        padding: 0 14px;
+      }
+    }
+    @media (max-width: 959px) {
+      .layout { grid-template-columns: 1fr; margin-bottom: 108px; }
     }
 
     .card {
@@ -165,6 +182,7 @@
       margin-bottom: 18px;
       overflow: hidden;
       transition: box-shadow 0.25s var(--ease);
+      scroll-margin-top: 84px;
     }
     .card-header {
       padding: 14px 20px;
@@ -203,8 +221,20 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
-    @media (max-width: 720px) {
+    @media (max-width: 1180px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
     }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 12px; font-weight: 650; color: var(--text-muted); padding-left: 4px; }
@@ -213,7 +243,7 @@
       padding: 10px 14px;
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      font-size: 13.5px;
+      font-size: 15px;
       font-family: inherit;
       background: #fbfdff;
       color: var(--text);
@@ -540,7 +570,40 @@
     .sub-heading:first-child { margin-top: 0; }
 
     /* Right Sticky Sidebar */
-    .sidebar { position: sticky; top: 76px; }
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 88px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 4px;
+    }
+    .drawer-close-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, rgba(0, 84, 58, 0.96), rgba(0, 122, 83, 0.94));
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 750;
+      font-size: 14.5px;
+      margin: -14px -14px 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 940;
+    }
+    .drawer-backdrop.open { display: block; }
     .cds-card {
       background: var(--card);
       border: 1px solid rgba(255,255,255,0.85);
@@ -620,14 +683,15 @@
     .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #e2e8f0; color: #334155; }
 
     /* 3D FLIP-CARD JRCALC MANAGEMENT DECK */
-    .flip-scene { perspective: 1400px; margin-bottom: 16px; }
+    .flip-scene { perspective: 1400px; -webkit-perspective: 1400px; margin-bottom: 16px; }
     .flip-card {
       position: relative;
       width: 100%;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
     }
-    .flip-card.flipped { transform: rotateY(180deg); }
+    .flip-card.flipped { transform: rotateY(180deg); min-height: 480px; }
     .flip-face {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
@@ -637,11 +701,13 @@
       box-shadow: var(--shadow);
       overflow: hidden;
     }
+    .flip-front { transform: translateZ(0); }
     .flip-back {
       position: absolute;
       inset: 0;
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(1px);
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
     }
@@ -772,11 +838,186 @@
     .module-box[data-mod="abdo"] { border-top-color: #d97706; }
     .module-box[data-mod="seizure"] { border-top-color: #6366f1; }
 
+    /* =====================================================================
+       IPAD / TABLET TOUCH ERGONOMICS, LANDSCAPE SPLIT & PORTRAIT DOCK/DRAWER
+       ===================================================================== */
+    .ipad-dock {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.12);
+      padding: 8px calc(12px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    body.dark .ipad-dock {
+      background: rgba(17, 24, 39, 0.95);
+      border-top-color: #2d3b52;
+    }
+    .dock-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dock-chip {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    body.dark .dock-chip { background: #1e293b; color: #f1f5f9; border-color: #334155; }
+    .dock-jumps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .dock-jumps::-webkit-scrollbar { display: none; }
+    .dock-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    body.dark .dock-btn { background: #1a2436; color: #f1f5f9; border-color: #2d3b52; }
+    .dock-btn.primary {
+      background: var(--nhs-green);
+      color: #fff;
+      border-color: var(--nhs-green);
+      box-shadow: 0 3px 10px rgba(0, 122, 83, 0.25);
+    }
+    .dock-btn.jrcalc {
+      background: var(--nhs-blue);
+      color: #fff;
+      border-color: var(--nhs-blue);
+    }
+
+    /* Touch & iPadOS Ergonomics (44px+ targets, 16px inputs to prevent Safari auto-zoom) */
+    @media (pointer: coarse), (max-width: 1180px) {
+      body { background-attachment: scroll; font-size: 15px; }
+      input[type="text"], input[type="number"], select, textarea {
+        font-size: 16px;
+        min-height: 46px;
+        padding: 11px 14px;
+      }
+      textarea { min-height: 84px; }
+      .btn { min-height: 42px; padding: 9px 15px; font-size: 13.5px; }
+      .chip-btn { min-height: 40px; padding: 8px 14px; font-size: 13px; flex-shrink: 0; }
+      .ask-pill, .ans-bubble { min-height: 42px; padding: 9px 15px; font-size: 13.5px; }
+      .qb { min-height: 36px; padding: 7px 13px; font-size: 13px; }
+      .jtab { min-height: 36px; padding: 7px 13px; font-size: 12.5px; }
+      .flip-btn { min-height: 36px; padding: 6px 12px; font-size: 12.5px; }
+      .mic-btn { min-height: 40px; padding: 7px 14px; font-size: 13px; }
+      .branch-toggle {
+        min-height: 54px;
+        padding: 13px 16px;
+        font-size: 14.5px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .branch-toggle input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; }
+      .check-item {
+        min-height: 44px;
+        padding: 10px 15px;
+        font-size: 14px;
+        border-radius: 16px;
+      }
+      .check-item input { width: 20px; height: 20px; }
+      .pc-card { padding: 15px; min-height: 104px; }
+      .pc-card .pc-title { font-size: 14.5px; }
+      .pc-card .pc-sub { font-size: 12.5px; }
+
+      /* Compact topbar & single-row swipeable demo bar on iPad */
+      .topbar { padding: calc(9px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 9px calc(14px + env(safe-area-inset-left, 0px)); }
+      .brand p { display: none; }
+      .brand h1 { font-size: 15.5px; }
+      .topbar-actions {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        max-width: 100%;
+        padding-bottom: 2px;
+      }
+      .topbar-actions::-webkit-scrollbar { display: none; }
+      .topbar-actions .btn { flex-shrink: 0; white-space: nowrap; min-height: 40px; padding: 7px 13px; }
+
+      .scenario-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 2px 14px 6px;
+        margin-top: 10px;
+      }
+      .scenario-bar::-webkit-scrollbar { display: none; }
+      .scenario-bar span { flex-shrink: 0; }
+    }
+
+    /* Disable sticky hover lifts on touchscreens */
+    @media (hover: none) {
+      .btn:hover, .chip-btn:hover, .qb:hover, .ask-pill:hover, .ans-bubble:hover, .check-item:hover, .pc-card:hover {
+        transform: none;
+      }
+    }
+
+    /* iPad Portrait & Narrow Tablet: Slide-Over Live CDS Drawer + Bottom Thumb Dock */
+    @media (max-width: 959px) {
+      .ipad-dock { display: flex; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(470px, 92vw);
+        max-height: 100dvh;
+        background: var(--bg);
+        z-index: 950;
+        padding: 14px calc(14px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) 14px;
+        box-shadow: -12px 0 36px rgba(15, 23, 42, 0.28);
+        transform: translateX(104%);
+        transition: transform 0.3s var(--ease);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sidebar.drawer-open { transform: translateX(0); }
+      .drawer-close-bar { display: flex; }
+      .pc-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .dock-jumps { display: none; }
+    }
+
     @media print {
-      .topbar, .disclaimer, .scenario-bar, .no-print { display: none !important; }
+      .topbar, .disclaimer, .scenario-bar, .no-print, .ipad-dock, .drawer-backdrop, .drawer-close-bar { display: none !important; }
       .layout { display: block; max-width: 100%; margin: 0; padding: 0; }
       .card, .cds-card { box-shadow: none; break-inside: avoid; border: 1px solid #94a3b8; }
-      .sidebar { position: static; }
+      .sidebar { position: static !important; transform: none !important; width: auto !important; max-height: none !important; overflow: visible !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
       body { background: #fff; font-size: 12px; }
     }
   </style>
@@ -823,7 +1064,7 @@
     <div class="main-col">
 
       <!-- SECTION 1: INCIDENT & PRESENTING COMPLAINT -->
-      <section class="card">
+      <section class="card" id="sec-pc">
         <div class="card-header">
           <h2><span class="step-badge">1</span> Incident Context &amp; Presenting Complaint</h2>
           <span class="score-pill pill-blue">Auto Pertinent Negatives Active</span>
@@ -836,7 +1077,7 @@
             </div>
             <div class="field">
               <label for="ptAge">Patient Age (yrs)</label>
-              <input type="number" id="ptAge" min="0" max="120" placeholder="e.g. 78" oninput="updateAll()" />
+              <input type="number" id="ptAge" inputmode="numeric" min="0" max="120" placeholder="e.g. 78" oninput="updateAll()" />
             </div>
             <div class="field">
               <label for="ptSex">Sex</label>
@@ -928,7 +1169,7 @@
       </section>
 
       <!-- SECTION 2: GCS & OBSERVATIONS / NEWS2 -->
-      <section class="card">
+      <section class="card" id="sec-obs">
           <div class="card-header">
             <h2><span class="step-badge">2</span> GCS Score, Vital Signs &amp; Live NEWS2</h2>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -983,8 +1224,8 @@
 
           <div class="sub-heading">Primary Observations (Auto-Calculates NEWS2)</div>
           <div class="grid-4" style="margin-bottom: 12px;">
-            <div class="field"><label for="rr">Resp Rate (/min)</label><input type="number" id="rr" value="16" min="0" max="60" oninput="updateAll()" /></div>
-            <div class="field"><label for="spo2">SpO2 (%)</label><input type="number" id="spo2" value="98" min="40" max="100" oninput="updateAll()" /></div>
+            <div class="field"><label for="rr">Resp Rate (/min)</label><input type="number" id="rr" inputmode="numeric" value="16" min="0" max="60" oninput="updateAll()" /></div>
+            <div class="field"><label for="spo2">SpO2 (%)</label><input type="number" id="spo2" inputmode="numeric" value="98" min="40" max="100" oninput="updateAll()" /></div>
             <div class="field">
               <label for="spo2Scale">SpO2 Scale</label>
               <select id="spo2Scale" onchange="updateAll()">
@@ -999,10 +1240,10 @@
                 <option value="o2">Supplemental O2</option>
               </select>
             </div>
-            <div class="field"><label for="sbp">Systolic BP (mmHg)</label><input type="number" id="sbp" value="124" min="30" max="260" oninput="updateAll()" /></div>
-            <div class="field"><label for="dbp">Diastolic BP (mmHg)</label><input type="number" id="dbp" value="76" min="20" max="160" oninput="updateAll()" /></div>
-            <div class="field"><label for="hr">Heart Rate (bpm)</label><input type="number" id="hr" value="78" min="0" max="240" oninput="updateAll()" /></div>
-            <div class="field"><label for="temp">Temperature (°C)</label><input type="number" id="temp" value="36.8" step="0.1" min="30" max="43" oninput="updateAll()" /></div>
+            <div class="field"><label for="sbp">Systolic BP (mmHg)</label><input type="number" id="sbp" inputmode="numeric" value="124" min="30" max="260" oninput="updateAll()" /></div>
+            <div class="field"><label for="dbp">Diastolic BP (mmHg)</label><input type="number" id="dbp" inputmode="numeric" value="76" min="20" max="160" oninput="updateAll()" /></div>
+            <div class="field"><label for="hr">Heart Rate (bpm)</label><input type="number" id="hr" inputmode="numeric" value="78" min="0" max="240" oninput="updateAll()" /></div>
+            <div class="field"><label for="temp">Temperature (°C)</label><input type="number" id="temp" inputmode="decimal" value="36.8" step="0.1" min="30" max="43" oninput="updateAll()" /></div>
             <div class="field">
               <label for="acvpu">ACVPU</label>
               <select id="acvpu" onchange="updateAll()">
@@ -1013,8 +1254,8 @@
                 <option value="U">U — Unresponsive</option>
               </select>
             </div>
-            <div class="field"><label for="bm">Blood Glucose BM (mmol/L)</label><input type="number" id="bm" value="5.6" step="0.1" min="0.5" max="35" oninput="updateAll()" /></div>
-            <div class="field"><label for="painScore">Overall Pain (0–10)</label><input type="number" id="painScore" value="0" min="0" max="10" oninput="updateAll()" /></div>
+            <div class="field"><label for="bm">Blood Glucose BM (mmol/L)</label><input type="number" id="bm" inputmode="decimal" value="5.6" step="0.1" min="0.5" max="35" oninput="updateAll()" /></div>
+            <div class="field"><label for="painScore">Overall Pain (0–10)</label><input type="number" id="painScore" inputmode="numeric" value="0" min="0" max="10" oninput="updateAll()" /></div>
             <div class="field">
               <label for="capRefill">Cap Refill / Skin</label>
               <select id="capRefill" onchange="updateAll()">
@@ -1033,12 +1274,14 @@
           </div>
           <div id="obsAlertContainer"></div>
           <div id="paedsBanner"></div>
-          <table class="med-table" id="obsTrendTable" style="display:none; margin-top:12px;">
-            <thead>
-              <tr><th>Time</th><th>GCS</th><th>NEWS2</th><th>RR</th><th>SpO2</th><th>BP</th><th>HR</th><th>Temp</th><th>BM</th><th>Pain</th><th class="no-print">Action</th></tr>
-            </thead>
-            <tbody id="obsTrendBody"></tbody>
-          </table>
+          <div class="table-scroll">
+            <table class="med-table" id="obsTrendTable" style="display:none; margin-top:12px;">
+              <thead>
+                <tr><th>Time</th><th>GCS</th><th>NEWS2</th><th>RR</th><th>SpO2</th><th>BP</th><th>HR</th><th>Temp</th><th>BM</th><th>Pain</th><th class="no-print">Action</th></tr>
+              </thead>
+              <tbody id="obsTrendBody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -2055,7 +2298,7 @@
       </section>
 
       <!-- SECTION 3: EMT / AAP MEDICATIONS -->
-      <section class="card">
+      <section class="card" id="sec-meds">
         <div class="card-header">
           <h2><span class="step-badge">3</span> EMT / AAP Technician-Level Medications (JRCALC / LAS Scope)</h2>
           <span class="score-pill pill-blue" id="medCountBadge">0 Logged</span>
@@ -2087,12 +2330,14 @@
           <div class="med-ref-box" id="medRefBox"></div>
           <div id="medSafetyWarn"></div>
 
-          <table class="med-table" id="medTable" style="display:none;">
-            <thead>
-              <tr><th>Time</th><th>Medication</th><th>Dose &amp; Route</th><th>Scope</th><th class="no-print">Action</th></tr>
-            </thead>
-            <tbody id="medTableBody"></tbody>
-          </table>
+          <div class="table-scroll">
+            <table class="med-table" id="medTable" style="display:none;">
+              <thead>
+                <tr><th>Time</th><th>Medication</th><th>Dose &amp; Route</th><th>Scope</th><th class="no-print">Action</th></tr>
+              </thead>
+              <tbody id="medTableBody"></tbody>
+            </table>
+          </div>
 
           <div class="alert alert-blue" style="margin-top: 12px;">
             <strong>Paramedic / APP Escalation:</strong> IV cannulation, Morphine, IV Paracetamol, IV TXA, Ondansetron, and Hydrocortisone IV sit outside standard EMT/AAP scope — request backup early if indicated.
@@ -2101,7 +2346,7 @@
       </section>
 
       <!-- SECTION 4: CONVEYANCE, TAXI & SAFETY NETTING -->
-      <section class="card">
+      <section class="card" id="sec-disp">
         <div class="card-header">
           <h2><span class="step-badge">4</span> LAS Conveyance, Taxi Eligibility &amp; Safety Netting</h2>
         </div>
@@ -2140,7 +2385,11 @@
     </div>
 
     <!-- RIGHT COLUMN: LIVE CDS + DIFFERENTIALS + PERTINENT NEGATIVES HANDOVER -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="cdsSidebar">
+      <div class="drawer-close-bar no-print">
+        <span>📊 Live CDS, JRCALC &amp; ePCR Note</span>
+        <button type="button" class="btn btn-yellow" style="min-height:36px; padding:5px 13px;" onclick="closeCdsDrawer()">✕ Done</button>
+      </div>
       <div class="cds-card">
         <div class="cds-header">
           <span>📊 Live Acuity &amp; LAS Disposition</span>
@@ -2201,6 +2450,26 @@
       </div>
     </aside>
   </main>
+
+  <!-- IPAD PORTRAIT SLIDE-OVER BACKDROP & BOTTOM THUMB DOCK -->
+  <div class="drawer-backdrop no-print" id="drawerBackdrop" onclick="closeCdsDrawer()"></div>
+  <nav class="ipad-dock no-print" id="ipadDock" aria-label="Quick Clinical Navigation">
+    <div class="dock-stats">
+      <span class="dock-chip" id="dockGcs">GCS 15</span>
+      <span class="dock-chip" id="dockNews">NEWS2 0</span>
+      <span class="score-pill pill-green" id="dockAcuity" style="padding:5px 10px;">STABLE</span>
+    </div>
+    <div class="dock-jumps">
+      <button type="button" class="dock-btn" onclick="jumpToSection('sec-pc')">1. PC</button>
+      <button type="button" class="dock-btn" onclick="jumpToSection('sec-obs')">2. Obs</button>
+      <button type="button" class="dock-btn" onclick="jumpToSection('sec-meds')">3. Meds</button>
+      <button type="button" class="dock-btn" onclick="jumpToSection('sec-disp')">4. Disp</button>
+    </div>
+    <div style="display:flex; gap:6px; flex-shrink:0;">
+      <button type="button" class="dock-btn jrcalc" onclick="openJrcalcDrawer()">📖 JRCALC</button>
+      <button type="button" class="dock-btn primary" onclick="toggleCdsDrawer()">📊 Live CDS</button>
+    </div>
+  </nav>
 
   <!-- RED-PHONE PRE-ALERT MODAL (ATMISTER / ASHICE) -->
   <div class="modal-backdrop no-print" id="preAlertModal" onclick="if(event.target===this) closePreAlertModal()">
@@ -2429,6 +2698,10 @@
       document.getElementById("statGcs").textContent = gcs.total;
       document.getElementById("statNews").textContent = news.total;
       document.getElementById("statBm").textContent = bm ? bm.toFixed(1) : "—";
+      const dockGcs = document.getElementById("dockGcs");
+      const dockNews = document.getElementById("dockNews");
+      if (dockGcs) dockGcs.textContent = `GCS ${gcs.total}`;
+      if (dockNews) dockNews.textContent = `NEWS2 ${news.total}`;
 
       // Obs Alerts
       const obsAlerts = [];
@@ -2922,6 +3195,11 @@
       const pill = document.getElementById("acuityPill");
       pill.className = `score-pill pill-${level}`;
       pill.textContent = level === "red" ? "TIME-CRITICAL" : level === "amber" ? "CONVEY / REVIEW" : level === "blue" ? "TAXI / UTC" : "STABLE / HOME";
+      const dockAcuity = document.getElementById("dockAcuity");
+      if (dockAcuity) {
+        dockAcuity.className = `score-pill pill-${level}`;
+        dockAcuity.textContent = level === "red" ? "CRITICAL" : level === "amber" ? "CONVEY" : level === "blue" ? "TAXI/UTC" : "STABLE";
+      }
       document.getElementById("dispReasons").innerHTML = reasons.length ? `<strong>Drivers:</strong><ul style="margin:4px 0 0 16px;">${reasons.map(r => `<li>${r}</li>`).join("")}</ul>` : "";
     }
 
@@ -3241,19 +3519,49 @@ DISPOSITION:
       document.getElementById("handoverBox").textContent = text;
     }
 
+    function copyTextSafe(txt, successMsg, failMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt)
+          .then(() => showAutoToast(successMsg))
+          .catch(() => fallbackCopyText(txt, successMsg, failMsg));
+      } else {
+        fallbackCopyText(txt, successMsg, failMsg);
+      }
+    }
+
+    function fallbackCopyText(txt, successMsg, failMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, txt.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) showAutoToast(successMsg);
+        else alert(failMsg || "Unable to copy automatically.");
+      } catch (e) {
+        alert(failMsg || "Unable to copy automatically.");
+      }
+    }
+
     function copyNarrative() {
       const { pos, neg } = buildPositivesAndNegatives();
       const pc = document.getElementById("pcText").value || "";
       const txt = `${pc ? "PC/HPC: " + pc + "\n\n" : ""}POSITIVES: ${pos.join("; ") || "None"}.\n\nPERTINENT NEGATIVES: ${neg.join("; ") || "None"}.`;
-      navigator.clipboard.writeText(txt)
-        .then(() => showAutoToast("📝 Narrative (Positives & Negatives) copied!"))
-        .catch(() => alert("Unable to copy automatically."));
+      copyTextSafe(txt, "📝 Narrative (Positives & Negatives) copied!", "Unable to copy automatically.");
     }
 
     function copyHandover() {
-      navigator.clipboard.writeText(document.getElementById("handoverBox").textContent)
-        .then(() => alert("Full ePCR note (with Pertinent Positives & Negatives) copied to clipboard!"))
-        .catch(() => alert("Please select and copy from the Handover box."));
+      copyTextSafe(
+        document.getElementById("handoverBox").textContent,
+        "📋 Full ePCR note copied to clipboard!",
+        "Please select and copy from the Handover box."
+      );
     }
 
     // =========================================================================
@@ -4019,11 +4327,50 @@ DISPOSITION:
       if (key) selectJrcalcTool(key);
       else selectJrcalcTool(activeJrcalcKey);
       document.getElementById("jrcalcFlipCard").classList.add("flipped");
+      if (window.innerWidth <= 959) {
+        openCdsDrawer();
+        setTimeout(() => {
+          document.getElementById("jrcalcFlipScene")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      }
     }
 
     function flipBack() {
       document.getElementById("jrcalcFlipCard").classList.remove("flipped");
     }
+
+    // =========================================================================
+    // IPAD / TABLET SLIDE-OVER LIVE CDS DRAWER & QUICK JUMP
+    // =========================================================================
+    function openCdsDrawer() {
+      document.getElementById("cdsSidebar")?.classList.add("drawer-open");
+      document.getElementById("drawerBackdrop")?.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeCdsDrawer() {
+      document.getElementById("cdsSidebar")?.classList.remove("drawer-open");
+      document.getElementById("drawerBackdrop")?.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    function toggleCdsDrawer() {
+      const sb = document.getElementById("cdsSidebar");
+      if (sb && sb.classList.contains("drawer-open")) closeCdsDrawer();
+      else openCdsDrawer();
+    }
+    function openJrcalcDrawer() {
+      flipToTool();
+    }
+    function jumpToSection(id) {
+      closeCdsDrawer();
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeCdsDrawer();
+        closePreAlertModal();
+      }
+    });
 
     // =========================================================================
     // SERIAL OBSERVATIONS TREND LOGGER
@@ -4140,9 +4487,11 @@ E — ETA: ${eta}`;
       document.getElementById("preAlertScriptBox").textContent = script;
     }
     function copyPreAlert() {
-      navigator.clipboard.writeText(document.getElementById("preAlertScriptBox").textContent)
-        .then(() => showAutoToast("📞 Red-Phone Pre-Alert script copied!"))
-        .catch(() => alert("Unable to copy automatically."));
+      copyTextSafe(
+        document.getElementById("preAlertScriptBox").textContent,
+        "📞 Red-Phone Pre-Alert script copied!",
+        "Unable to copy automatically."
+      );
     }
 
     // =========================================================================
