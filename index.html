@@ -1112,15 +1112,22 @@
           <!-- SMART ADAPTIVE "QUESTIONS TO ASK NEXT" BUBBLE DOCK -->
           <div class="ask-dock no-print" id="askDock">
             <div class="ask-dock-title">
-              <span>💬 Next Questions to Ask Patient (Tap a bubble to answer right here &amp; auto-fill)</span>
-              <span class="tag" id="askCount">Guided Mode</span>
+              <span>💬 Guided History Flow — Tap a question to ask, auto-fill &amp; weave into your note</span>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--nhs-green-dark); text-transform:none; letter-spacing:0; cursor:pointer;">
+                  <input type="checkbox" id="autoWeavePc" checked style="width:15px; height:15px; accent-color:var(--nhs-green);" />
+                  ✍️ Auto-write into PC/HPC
+                </label>
+                <span class="tag" id="askCount">Guided Mode</span>
+              </div>
             </div>
             <div class="ask-bubbles" id="askBubbles"></div>
             <div class="ask-drawer" id="askDrawer"></div>
           </div>
 
-          <div class="sub-heading">Core Systems (Always Open for Every Job) &amp; Incident-Specific Modules</div>
-          <div class="pc-grid" id="pcSelector">
+          <div class="no-print">
+            <div class="sub-heading">Core Systems (Always Open for Every Job) &amp; Incident-Specific Modules</div>
+            <div class="pc-grid" id="pcSelector">
             <div class="pc-card active" data-target="breathing" onclick="toggleModule('breathing')">
               <span class="pc-icon">🫁</span>
               <span class="pc-title">Breathing / Resp</span>
@@ -1164,6 +1171,7 @@
               <span class="pc-title">Seizures / Fits</span>
               <span class="pc-sub">Status &gt;5m, First Fit vs Epilepsy, Post-Ictal</span>
             </div>
+          </div>
           </div>
         </div>
       </section>
@@ -2974,12 +2982,14 @@
       // --- PERTINENT POSITIVES & NEGATIVES + HANDOVER ---
       generateHandover(gcs, news, ddx, mtcPositive, strokeActive, ecg);
       renderAdaptivePrompts({
-        gcs, news, age, bm, anticoag,
+        gcs, news, age, bm, anticoag, sepsisSource,
         qFallHead, qFallMsk, qFallMed, qFallSpict,
         qCpPain, qCpEcg, qCpRed, painChar,
         fastFace, fastArm, fastSpeech, anyNeuro,
-        qRpWob, qRpAusc, respAnaph,
-        qMhSuic, mhOverdose, mcaOutcome
+        qRpWob, qRpAusc, qRpInf, qRpLvf, respAnaph,
+        qMhSuic, mhOverdose, mcaOutcome,
+        qAbPain, qAbAaa, qAbEctopic, qAbGi,
+        qSzStatus, qSzHx, qSzFlags
       });
       checkMedSafety();
       saveDraftToStorage();
@@ -3494,7 +3504,6 @@
       const text = `${header}
 Ref: ${cad} | Age/Sex: ${age} ${sex} | UCP: ${document.getElementById("ucpStatus").options[document.getElementById("ucpStatus").selectedIndex].text}
 PC/HPC: ${pc}
-Modules: ${Array.from(activeModules).join(", ").toUpperCase() || "General"}
 
 OBSERVATIONS & ACUITY:
 - GCS: ${gcs.total}/15 (E${gcs.e} V${gcs.v} M${gcs.m}) | ACVPU: ${news.acvpu} | Pupils: ${document.getElementById("pupils").value}
@@ -3808,17 +3817,40 @@ DISPOSITION:
         if (/(slur|speech|aphasia)/i.test(txt) && !document.getElementById("fastSpeech").checked) openBranch("fastSpeech", "br-st-speech");
       }
 
-      if (/(short of breath|sob|wheez|asthma|copd|breathing|dyspnoea|anaphylax|stridor)/i.test(txt)) {
+      if (/(short of breath|sob|\bdib\b|difficulty (in )?breathing|breathless|gasping|wheez|asthma|copd|breathing|dyspnoea|anaphylax|stridor|cough|sputum|phlegm)/i.test(txt)) {
         if (!activeModules.has("breathing")) { toggleModule("breathing"); populated.push("Breathing module"); }
+        if (/(short of breath|sob|\bdib\b|difficulty (in )?breathing|breathless|gasping|asthma|copd|stridor)/i.test(txt) && !document.getElementById("qRpWob").checked) {
+          openBranch("qRpWob", "br-rp-wob"); populated.push("Breathing/WOB");
+          if (txt.includes("asthma") && !document.getElementById("respHx").value) document.getElementById("respHx").value = "Asthma Exacerbation";
+          if (txt.includes("copd") && !document.getElementById("respHx").value) {
+            document.getElementById("respHx").value = "COPD Exacerbation (Target SpO2 88–92%)";
+            document.getElementById("spo2Scale").value = "2";
+          }
+        }
         if (/(wheez|crackles)/i.test(txt) && !document.getElementById("qRpAusc").checked) {
           openBranch("qRpAusc", "br-rp-ausc");
           if (txt.includes("wheez") && !document.getElementById("auscultation").value) document.getElementById("auscultation").value = "Widespread Expiratory Wheeze (Asthma / COPD)";
+          if (txt.includes("crackles") && !document.getElementById("auscultation").value) document.getElementById("auscultation").value = "Bibasal Crackles / Crepitations (LVF / Pulmonary Oedema)";
         }
-        if (/(asthma|copd)/i.test(txt) && !document.getElementById("qRpWob").checked) {
-          openBranch("qRpWob", "br-rp-wob");
-          if (txt.includes("asthma") && !document.getElementById("respHx").value) document.getElementById("respHx").value = "Asthma Exacerbation";
-          if (txt.includes("copd") && !document.getElementById("respHx").value) document.getElementById("respHx").value = "COPD Exacerbation (Target SpO2 88–92%)";
+        if (/(cough|sputum|phlegm|fever|rigors)/i.test(txt) && !document.getElementById("qRpInf").checked) {
+          openBranch("qRpInf", "br-rp-inf");
+          if (/(sputum|phlegm|productive)/i.test(txt)) document.getElementById("respSputum").checked = true;
+          if (/(fever|rigors|temp|chills)/i.test(txt)) document.getElementById("respFever").checked = true;
         }
+      }
+
+      if (/(fever|rigors|shivering|sepsis|infection|uti|cellulitis)/i.test(txt) && !document.getElementById("sepsisSource").checked) {
+        document.getElementById("sepsisSource").checked = true;
+        populated.push("Infection/Sepsis flag");
+      }
+
+      if (/(abdo|stomach|tummy|epigastric|flank pain|haematemesis|melaena|ectopic|pv bleed|\baaa\b)/i.test(txt)) {
+        if (!activeModules.has("abdo")) { toggleModule("abdo"); populated.push("Abdominal module"); }
+        if (/(abdo|stomach|tummy|epigastric|pain)/i.test(txt) && !document.getElementById("qAbPain").checked) openBranch("qAbPain", "br-ab-pain");
+      }
+
+      if (/(seizure|fitting|\bfit\b|convulsion|epilepsy|post[- ]?ictal|tonic[- ]?clonic)/i.test(txt)) {
+        if (!activeModules.has("seizure")) { toggleModule("seizure"); populated.push("Seizure module"); }
       }
 
       if (/(rtc|collision|crash|stab|gsw|open fracture|amputat|burn|scald|trauma|bleed)/i.test(txt)) {
@@ -3885,14 +3917,37 @@ DISPOSITION:
       document.querySelectorAll(".ask-pill").forEach(el => el.classList.remove("active-prompt"));
     }
 
+    function appendPcNote(snippet) {
+      const weave = document.getElementById("autoWeavePc");
+      if (!snippet || (weave && !weave.checked)) return;
+      const box = document.getElementById("pcText");
+      if (!box) return;
+      const cur = box.value.trim();
+      const clean = snippet.trim();
+      if (!clean || cur.toLowerCase().includes(clean.toLowerCase())) return;
+      if (!cur) {
+        box.value = clean;
+      } else {
+        const needsDot = !/[.!?]$/.test(cur);
+        box.value = cur + (needsDot ? ". " : " ") + clean;
+      }
+    }
+
     function applyPromptOption(promptId, optIdx) {
       const p = currentPrompts.find(x => x.id === promptId);
       if (!p || !p.options[optIdx]) return;
-      p.options[optIdx].apply();
+      const opt = p.options[optIdx];
+      opt.apply();
+      if (opt.note) appendPcNote(opt.note);
       answeredPrompts.add(promptId);
-      showAutoToast(`✓ Auto-filled: ${p.options[optIdx].label}`);
+      showAutoToast(`✓ Logged: ${opt.label}`);
       closePromptDrawer();
       updateAll();
+      // Smoothly auto-advance to the next logical question in the clinical flow
+      if (currentPrompts.length && opt.autoNext !== false) {
+        const nextP = (opt.nextId && currentPrompts.find(x => x.id === opt.nextId)) || currentPrompts[0];
+        if (nextP) openPromptDrawer(nextP.id);
+      }
     }
 
     function applyPromptText(promptId) {
@@ -3900,10 +3955,15 @@ DISPOSITION:
       const val = (document.getElementById("promptFreeInput")?.value || "").trim();
       if (!p || !val || !p.applyText) return;
       p.applyText(val);
+      if (p.notePrefix) appendPcNote(`${p.notePrefix}${val}.`);
       answeredPrompts.add(promptId);
-      showAutoToast(`✓ Auto-filled: ${val}`);
+      showAutoToast(`✓ Logged: ${val}`);
       closePromptDrawer();
       updateAll();
+      if (currentPrompts.length) {
+        const nextP = (p.nextId && currentPrompts.find(x => x.id === p.nextId)) || currentPrompts[0];
+        if (nextP) openPromptDrawer(nextP.id);
+      }
     }
 
     function showAutoToast(msg) {
@@ -3916,8 +3976,162 @@ DISPOSITION:
     function renderAdaptivePrompts(ctx) {
       const prompts = [];
       const add = (p) => { if (!answeredPrompts.has(p.id)) prompts.push(p); };
+      const pcRaw = (document.getElementById("pcText")?.value || "").trim();
+      const pcLow = pcRaw.toLowerCase();
 
-      // 1. Falls prompts
+      const hasOnsetInText = /(\b\d+\s*(min|mins|minute|minutes|hr|hrs|hour|hours|day|days|wk|week|weeks)\b|\byesterday\b|\bthis morning\b|\blast night\b|\btonight\b|\bgradual|\bsudden|\bsince\b|\bstarted\b|\bfor the past\b)/i.test(pcLow);
+      const hasRespInText = /(short of breath|\bsob\b|\bdib\b|difficulty (in )?breathing|breathless|gasping|wheez|asthma|copd|dyspnoea|stridor|cough|sputum|phlegm|inhaler|nebulis)/i.test(pcLow);
+      const breathingFocused = hasRespInText || ctx.qRpWob || ctx.qRpAusc || ctx.qRpInf || ctx.qRpLvf || ctx.respAnaph || ctx.news.spo2 <= 93 || ctx.news.rr >= 21;
+
+      // =====================================================================
+      // STAGE 1: NATURAL OPENING HISTORY (ONSET -> DURATION -> SOB/DIB SCREEN)
+      // =====================================================================
+      if (!hasOnsetInText) add({
+        id: "hx_onset",
+        label: "⏱️ Ask: When did this start / how long unwell?",
+        urgent: false,
+        question: "When did symptoms start, and how long has the patient felt unwell?",
+        options: [
+          { label: "Sudden onset (< 1 hour)", red: true, note: "Sudden onset (<1 hour ago).", apply: () => {} },
+          { label: "Started today (few hours)", note: "Symptoms started today (few hours ago).", apply: () => {} },
+          { label: "Unwell 1–3 days (gradual)", note: "Gradually unwell over the past 1–3 days.", apply: () => {} },
+          { label: "> 3 days / worsening chronic", note: "Unwell >3 days / worsening of chronic symptoms.", apply: () => {} }
+        ],
+        textInput: true,
+        textPlaceholder: "Or type exact onset (e.g. Unwell 2 days, worsened 1 hr ago)…",
+        notePrefix: "Onset/Duration: ",
+        applyText: () => {}
+      });
+
+      if (!breathingFocused && !answeredPrompts.has("hx_sob")) add({
+        id: "hx_sob",
+        label: "🫁 Ask: Any SOB or Difficulty Breathing (DIB)?",
+        urgent: false,
+        question: "Is the patient experiencing any Shortness of Breath (SOB) or Difficulty in Breathing (DIB)?",
+        options: [
+          {
+            label: "Yes — Acute SOB / DIB at rest",
+            red: true,
+            note: "Reports acute SOB/DIB at rest.",
+            nextId: "resp_speech",
+            apply: () => { openBranch("qRpWob", "br-rp-wob"); }
+          },
+          {
+            label: "Yes — SOB on exertion / mild DIB",
+            note: "Reports SOB on exertion / mild DIB.",
+            nextId: "resp_speech",
+            apply: () => { openBranch("qRpWob", "br-rp-wob"); }
+          },
+          {
+            label: "No SOB or DIB",
+            note: "Denies SOB or DIB.",
+            apply: () => {}
+          }
+        ]
+      });
+
+      // =====================================================================
+      // STAGE 2: IN-DEPTH BREATHING / RESPIRATORY QUESTION CHAIN
+      // =====================================================================
+      if (breathingFocused) {
+        if (!document.getElementById("respSpeech").value) add({
+          id: "resp_speech",
+          label: "🗣️ Breathing: Speech & work of breathing?",
+          urgent: ctx.news.spo2 <= 93 || ctx.news.rr >= 21,
+          question: "How is their breathing effort and speech right now?",
+          options: [
+            { label: "Speaking in full sentences (mild)", note: "Speaking in full sentences, mild WOB.", nextId: "resp_hx", apply: () => { openBranch("qRpWob", "br-rp-wob"); document.getElementById("respSpeech").value = "Full Sentences"; } },
+            { label: "Short phrases / accessory muscles / tripoding", red: true, note: "Speaking in short phrases with accessory muscle use.", nextId: "resp_hx", apply: () => { openBranch("qRpWob", "br-rp-wob"); document.getElementById("respSpeech").value = "Short Phrases / Accessory Muscles / Tripoding"; } },
+            { label: "Single words / exhaustion / silent chest", red: true, note: "Life-threatening DIB: single words / exhaustion.", nextId: "resp_hx", apply: () => { openBranch("qRpWob", "br-rp-wob"); document.getElementById("respSpeech").value = "Single Words / Exhaustion / Silent Chest (Life-Threatening)"; document.getElementById("respSilent").checked = true; } },
+            { label: "Inspiratory stridor / airway noise", red: true, note: "Inspiratory stridor noted.", nextId: "resp_hx", apply: () => { openBranch("qRpWob", "br-rp-wob"); document.getElementById("respStridor").checked = true; } }
+          ]
+        });
+
+        if (!document.getElementById("respHx").value && !ctx.respAnaph) add({
+          id: "resp_hx",
+          label: "🫁 Breathing: Asthma, COPD, HF or Allergy?",
+          urgent: false,
+          question: "Any background of Asthma, COPD, Heart Failure, or possible allergic trigger?",
+          options: [
+            { label: "Asthma Exacerbation", note: "Known asthma — acute exacerbation.", nextId: "resp_inf", apply: () => { openBranch("qRpWob", "br-rp-wob"); document.getElementById("respHx").value = "Asthma Exacerbation"; } },
+            { label: "COPD Exacerbation (Target 88–92%)", note: "Known COPD — acute exacerbation (target SpO2 88–92%).", nextId: "resp_inf", apply: () => { openBranch("qRpWob", "br-rp-wob"); document.getElementById("respHx").value = "COPD Exacerbation (Target SpO2 88–92%)"; document.getElementById("spo2Scale").value = "2"; } },
+            { label: "Heart Failure / LVF", note: "History of Heart Failure / suspected LVF.", nextId: "resp_lvf_pe", apply: () => { openBranch("qRpWob", "br-rp-wob"); document.getElementById("respHx").value = "Heart Failure / LVF"; } },
+            { label: "Possible Anaphylaxis / Allergic Trigger!", red: true, note: "Suspected acute allergic/anaphylactic trigger.", nextId: "resp_ausc", apply: () => { openBranch("respAnaph", "br-rp-anaph"); document.getElementById("anaphSkin").checked = true; } },
+            { label: "No chronic lung history", note: "No known chronic respiratory history.", nextId: "resp_inf", apply: () => { openBranch("qRpWob", "br-rp-wob"); document.getElementById("respHx").value = "No chronic lung history reported"; } }
+          ],
+          textInput: true,
+          textPlaceholder: "Or type other resp history / trigger…",
+          notePrefix: "Resp Hx: ",
+          nextId: "resp_inf",
+          applyText: (val) => { openBranch("qRpWob", "br-rp-wob"); document.getElementById("respHx").value = val; }
+        });
+
+        if (!ctx.qRpInf) add({
+          id: "resp_inf",
+          label: "🤒 Breathing: Cough, sputum, fever or pleuritic pain?",
+          urgent: false,
+          question: "Any cough, coloured sputum, fever/rigors, or sharp pain when breathing in?",
+          options: [
+            { label: "Productive green/purulent sputum", note: "Productive cough with purulent sputum.", nextId: "resp_lvf_pe", apply: () => { openBranch("qRpInf", "br-rp-inf"); document.getElementById("respSputum").checked = true; document.getElementById("sepsisSource").checked = true; } },
+            { label: "Fever / rigors / unwell", red: true, note: "Reports fever/rigors (suspected chest infection).", nextId: "resp_lvf_pe", apply: () => { openBranch("qRpInf", "br-rp-inf"); document.getElementById("respFever").checked = true; document.getElementById("sepsisSource").checked = true; } },
+            { label: "Both sputum + fever/pleuritic pain", red: true, note: "Productive cough with fever and pleuritic chest pain.", nextId: "resp_lvf_pe", apply: () => { openBranch("qRpInf", "br-rp-inf"); document.getElementById("respSputum").checked = true; document.getElementById("respFever").checked = true; document.getElementById("sepsisSource").checked = true; } },
+            { label: "No cough, sputum or fever", note: "Denies productive cough, sputum, or fever.", nextId: "resp_lvf_pe", apply: () => {} }
+          ]
+        });
+
+        if (!ctx.qRpLvf && !ctx.qCpRed) add({
+          id: "resp_lvf_pe",
+          label: "🦵 Breathing: Worse lying flat, swollen ankles, or PE risk?",
+          urgent: false,
+          question: "Worse lying flat (orthopnoea), swollen ankles, or unilateral calf swelling / recent flight / haemoptysis?",
+          options: [
+            { label: "Orthopnoea / waking gasping (PND)", red: true, note: "Reports orthopnoea / PND.", nextId: "resp_inhaler", apply: () => { openBranch("qRpLvf", "br-rp-lvf"); document.getElementById("respOrthopnoea").checked = true; } },
+            { label: "Bilateral ankle swelling", note: "Bilateral pitting ankle oedema noted.", nextId: "resp_inhaler", apply: () => { openBranch("qRpLvf", "br-rp-lvf"); document.getElementById("respOedema").checked = true; } },
+            { label: "Unilateral calf swelling / recent flight / haemoptysis (PE!)", red: true, note: "PE risk factors flagged (calf swelling/immobility/haemoptysis).", nextId: "resp_inhaler", apply: () => { openBranch("qCpRed", "br-cp-red"); document.getElementById("cpPE").checked = true; } },
+            { label: "None of these", note: "Denies orthopnoea, ankle swelling, or PE risk factors.", nextId: "resp_inhaler", apply: () => {} }
+          ]
+        });
+
+        add({
+          id: "resp_inhaler",
+          label: "💨 Breathing: Tried inhalers / home O2?",
+          urgent: false,
+          question: "Has the patient used their reliever inhaler (e.g. Salbutamol) or home O2 — did it help?",
+          options: [
+            { label: "Used Salbutamol — little/no relief", red: true, note: "Used own Salbutamol inhaler with minimal relief.", nextId: "resp_ausc", apply: () => {} },
+            { label: "Used Salbutamol — partial relief", note: "Used own Salbutamol inhaler with partial relief.", nextId: "resp_ausc", apply: () => {} },
+            { label: "Uses Home Oxygen / Nebuliser", note: "Normally uses home O2/nebuliser.", nextId: "resp_ausc", apply: () => {} },
+            { label: "No inhalers owned / tried", note: "No inhalers tried prior to arrival.", nextId: "resp_ausc", apply: () => {} }
+          ],
+          textInput: true,
+          textPlaceholder: "Or type inhaler/meds tried (e.g. 6 puffs Ventolin 20m ago)…",
+          notePrefix: "Pre-arrival treatment: ",
+          nextId: "resp_ausc",
+          applyText: () => {}
+        });
+
+        if (!ctx.qRpAusc) add({
+          id: "resp_ausc",
+          label: "🩺 Exam: Chest Auscultation?",
+          urgent: ctx.news.spo2 <= 93 || ctx.news.rr >= 21,
+          question: "What did you hear on chest auscultation?",
+          options: [
+            { label: "Clear Bilateral Air Entry", note: "Chest clear with equal bilateral air entry.", apply: () => {} },
+            { label: "Widespread Wheeze (Asthma/COPD)", red: true, note: "Auscultation: widespread expiratory wheeze.", apply: () => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = "Widespread Expiratory Wheeze (Asthma / COPD)"; } },
+            { label: "Bibasal Crackles (LVF)", red: true, note: "Auscultation: bibasal crackles.", apply: () => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = "Bibasal Crackles / Crepitations (LVF / Pulmonary Oedema)"; } },
+            { label: "Focal Crackles (Pneumonia)", note: "Auscultation: focal crackles.", apply: () => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = "Focal Crackles / Bronchial Breathing (Pneumonia)"; } },
+            { label: "Unilateral Reduced/Absent (Pneumothorax!)", red: true, note: "Auscultation: reduced/absent unilateral air entry.", apply: () => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = "Reduced / Absent Unilateral Air Entry (Pneumothorax!)"; } }
+          ],
+          textInput: true,
+          textPlaceholder: "Or type custom chest sounds…",
+          notePrefix: "Auscultation: ",
+          applyText: (val) => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = val; }
+        });
+      }
+
+      // =====================================================================
+      // STAGE 3: FALLS, CARDIAC, STROKE, TRAUMA, MH & SAFETY NETTING
+      // =====================================================================
       if (activeModules.has("falls")) {
         if (!ctx.anticoag) add({
           id: "fall_anticoag",
@@ -3925,8 +4139,8 @@ DISPOSITION:
           urgent: true,
           question: "Is the patient taking any anticoagulants (Apixaban, Warfarin, Rivaroxaban, Edoxaban)?",
           options: [
-            { label: "Yes — On Anticoagulants", red: true, apply: () => { document.getElementById("anticoag").checked = true; } },
-            { label: "No — Not on Blood Thinners", apply: () => { document.getElementById("anticoag").checked = false; } }
+            { label: "Yes — On Anticoagulants", red: true, note: "Takes anticoagulant medication.", apply: () => { document.getElementById("anticoag").checked = true; } },
+            { label: "No — Not on Blood Thinners", note: "Not taking anticoagulants.", apply: () => { document.getElementById("anticoag").checked = false; } }
           ]
         });
         if (!ctx.qFallHead) add({
@@ -3935,9 +4149,9 @@ DISPOSITION:
           urgent: false,
           question: "Did the patient strike their head or lose consciousness?",
           options: [
-            { label: "Yes — Head Strike (No LOC)", red: true, apply: () => { openBranch("qFallHead", "br-fall-head"); } },
-            { label: "Yes — Head Strike + LOC/Amnesia", red: true, apply: () => { openBranch("qFallHead", "br-fall-head"); document.getElementById("fallHeadLOC").checked = true; } },
-            { label: "No Head Strike / No LOC", apply: () => {} }
+            { label: "Yes — Head Strike (No LOC)", red: true, note: "Sustained head strike without LOC.", apply: () => { openBranch("qFallHead", "br-fall-head"); } },
+            { label: "Yes — Head Strike + LOC/Amnesia", red: true, note: "Sustained head strike with LOC/amnesia.", apply: () => { openBranch("qFallHead", "br-fall-head"); document.getElementById("fallHeadLOC").checked = true; } },
+            { label: "No Head Strike / No LOC", note: "No head strike or LOC.", apply: () => {} }
           ]
         });
         if (!ctx.qFallMed) add({
@@ -3946,28 +4160,60 @@ DISPOSITION:
           urgent: false,
           question: "Were there any pre-fall medical symptoms (syncope, dizziness, chest pain)?",
           options: [
-            { label: "Yes — Witnessed Syncope / Blackout", red: true, apply: () => { openBranch("qFallMed", "br-fall-med"); document.getElementById("fallLOC").checked = true; } },
-            { label: "Yes — Postural Dizziness", apply: () => { openBranch("qFallMed", "br-fall-med"); document.getElementById("fallPostural").checked = true; } },
-            { label: "No — Pure Mechanical Trip", apply: () => {} }
+            { label: "Yes — Witnessed Syncope / Blackout", red: true, note: "Witnessed syncope/blackout prior to fall.", apply: () => { openBranch("qFallMed", "br-fall-med"); document.getElementById("fallLOC").checked = true; } },
+            { label: "Yes — Postural Dizziness", note: "Experienced postural dizziness before fall.", apply: () => { openBranch("qFallMed", "br-fall-med"); document.getElementById("fallPostural").checked = true; } },
+            { label: "No — Pure Mechanical Trip", note: "Mechanical trip; no preceding dizziness or syncope.", apply: () => {} }
           ]
         });
       }
 
-      // 2. Cardiac / Chest Pain prompts (always available core tab)
+      // Cardiac / Chest Pain chain
       if (!ctx.qCpPain) add({
         id: "cp_ask",
-        label: "❤️ Ask: Any chest pain?",
+        label: "❤️ Ask: Any chest pain or tightness?",
         urgent: false,
         question: "Is the patient experiencing any chest pain or tightness?",
         options: [
-          { label: "Yes — Central Crushing Pain", red: true, apply: () => { openBranch("qCpPain", "br-cp-pain"); document.getElementById("socSite").value = "Central / Retrosternal"; document.getElementById("painChar").value = "Heavy / Crushing / Tight"; } },
-          { label: "Yes — Sharp / Pleuritic Pain", red: true, apply: () => { openBranch("qCpPain", "br-cp-pain"); document.getElementById("painChar").value = "Sharp / Pleuritic"; } },
-          { label: "Yes — Tearing Back Pain", red: true, apply: () => { openBranch("qCpPain", "br-cp-pain"); document.getElementById("painChar").value = "Sudden Tearing / Ripping"; document.getElementById("painRad").value = "Interscapular / Upper Back"; } },
-          { label: "No Chest Pain", apply: () => {} }
+          { label: "Yes — Central Crushing Pain", red: true, note: "Reports central crushing chest pain.", nextId: "cp_timing", apply: () => { openBranch("qCpPain", "br-cp-pain"); document.getElementById("socSite").value = "Central / Retrosternal"; document.getElementById("painChar").value = "Heavy / Crushing / Tight"; } },
+          { label: "Yes — Sharp / Pleuritic Pain", red: true, note: "Reports sharp pleuritic chest pain.", nextId: "cp_timing", apply: () => { openBranch("qCpPain", "br-cp-pain"); document.getElementById("painChar").value = "Sharp / Pleuritic"; } },
+          { label: "Yes — Tearing Back Pain", red: true, note: "Reports sudden tearing chest/back pain.", nextId: "cp_timing", apply: () => { openBranch("qCpPain", "br-cp-pain"); document.getElementById("painChar").value = "Sudden Tearing / Ripping"; document.getElementById("painRad").value = "Interscapular / Upper Back"; } },
+          { label: "No Chest Pain", note: "Denies chest pain.", apply: () => {} }
         ],
         textInput: true,
         textPlaceholder: "Or type custom pain description (auto-opens SOCRATES)…",
+        notePrefix: "Chest pain: ",
+        nextId: "cp_timing",
         applyText: (val) => { openBranch("qCpPain", "br-cp-pain"); document.getElementById("painChar").value = val; }
+      });
+
+      if (ctx.qCpPain && !document.getElementById("socTiming").value) add({
+        id: "cp_timing",
+        label: "⏱️ Chest Pain: Onset & duration?",
+        urgent: false,
+        question: "When did the chest pain start and is it constant or intermittent?",
+        options: [
+          { label: "Constant < 1 hour", note: "Pain constant for <1 hour.", nextId: "cp_assoc", apply: () => { document.getElementById("socTiming").value = "Constant < 1 hour"; } },
+          { label: "Constant 1–3 hours", note: "Pain constant for 1–3 hours.", nextId: "cp_assoc", apply: () => { document.getElementById("socTiming").value = "Constant 1–3 hours"; } },
+          { label: "Intermittent / Comes & goes", note: "Intermittent chest pain.", nextId: "cp_assoc", apply: () => { document.getElementById("socTiming").value = "Intermittent"; } }
+        ],
+        textInput: true,
+        textPlaceholder: "Or type exact duration (e.g. Constant 45 mins)…",
+        notePrefix: "Pain timing: ",
+        nextId: "cp_assoc",
+        applyText: (val) => { document.getElementById("socTiming").value = val; }
+      });
+
+      if (ctx.qCpPain) add({
+        id: "cp_assoc",
+        label: "🥵 Chest Pain: Sweating, nausea or radiation?",
+        urgent: false,
+        question: "Any radiation to arm/jaw/back, sweating, nausea, or relief with GTN/rest?",
+        options: [
+          { label: "Sweating / clammy / nauseous (Autonomic)", red: true, note: "Associated autonomic features (clammy/nausea).", nextId: "cp_ecg", apply: () => { document.getElementById("cpAutonomic").checked = true; } },
+          { label: "Radiates to arm, jaw, or neck", red: true, note: "Pain radiates to arm/jaw/neck.", nextId: "cp_ecg", apply: () => { document.getElementById("painRad").value = "Left/Right Arm, Jaw, or Neck"; } },
+          { label: "Worse on exertion / eases with GTN", note: "Worse on exertion / relieved by rest or GTN.", nextId: "cp_ecg", apply: () => { document.getElementById("cpExertion").checked = true; } },
+          { label: "No radiation or autonomic features", note: "No radiation or autonomic features.", nextId: "cp_ecg", apply: () => { document.getElementById("painRad").value = "No radiation"; } }
+        ]
       });
 
       if (ctx.qCpPain && !ctx.qCpEcg) add({
@@ -3976,107 +4222,78 @@ DISPOSITION:
         urgent: true,
         question: "What does the 12-Lead ECG show?",
         options: [
-          { label: "Normal Sinus Rhythm", apply: () => { openBranch("qCpEcg", "br-cp-ecg"); document.getElementById("ecgFinding").value = "Normal Sinus Rhythm (No acute ischaemia)"; } },
-          { label: "STEMI → HAC/PPCI Bypass!", red: true, apply: () => { openBranch("qCpEcg", "br-cp-ecg"); document.getElementById("ecgFinding").value = "STEMI Criteria (ST Elevation / Posterior MI) → HAC/PPCI!"; } },
-          { label: "ST Depression / NSTEMI", red: true, apply: () => { openBranch("qCpEcg", "br-cp-ecg"); document.getElementById("ecgFinding").value = "ST Depression / T-Wave Inversion (NSTEMI / Ischaemia)"; } },
-          { label: "Fast AF / Arrhythmia", apply: () => { openBranch("qCpEcg", "br-cp-ecg"); document.getElementById("ecgFinding").value = "Fast AF / SVT / Heart Block / Arrhythmia"; } }
+          { label: "Normal Sinus Rhythm", note: "12-Lead ECG: Normal Sinus Rhythm.", apply: () => { openBranch("qCpEcg", "br-cp-ecg"); document.getElementById("ecgFinding").value = "Normal Sinus Rhythm (No acute ischaemia)"; } },
+          { label: "STEMI → HAC/PPCI Bypass!", red: true, note: "12-Lead ECG: STEMI criteria met.", apply: () => { openBranch("qCpEcg", "br-cp-ecg"); document.getElementById("ecgFinding").value = "STEMI Criteria (ST Elevation / Posterior MI) → HAC/PPCI!"; } },
+          { label: "ST Depression / NSTEMI", red: true, note: "12-Lead ECG: ST depression/ischaemic changes.", apply: () => { openBranch("qCpEcg", "br-cp-ecg"); document.getElementById("ecgFinding").value = "ST Depression / T-Wave Inversion (NSTEMI / Ischaemia)"; } },
+          { label: "Fast AF / Arrhythmia", note: "12-Lead ECG: Arrhythmia / Fast AF.", apply: () => { openBranch("qCpEcg", "br-cp-ecg"); document.getElementById("ecgFinding").value = "Fast AF / SVT / Heart Block / Arrhythmia"; } }
         ],
         textInput: true,
         textPlaceholder: "Or type exact ECG finding…",
+        notePrefix: "12-Lead ECG: ",
         applyText: (val) => { openBranch("qCpEcg", "br-cp-ecg"); document.getElementById("ecgFinding").value = val; }
       });
 
-      if (ctx.qCpPain && !document.getElementById("socTiming").value) add({
-        id: "cp_timing",
-        label: "⏱️ Ask: Pain onset & duration?",
-        urgent: false,
-        question: "When did the chest pain start and is it constant or intermittent?",
-        options: [
-          { label: "Constant < 1 hour", apply: () => { document.getElementById("socTiming").value = "Constant < 1 hour"; } },
-          { label: "Constant 1–3 hours", apply: () => { document.getElementById("socTiming").value = "Constant 1–3 hours"; } },
-          { label: "Intermittent / Comes & goes", apply: () => { document.getElementById("socTiming").value = "Intermittent"; } }
-        ],
-        textInput: true,
-        textPlaceholder: "Or type exact duration (e.g. Constant 45 mins)…",
-        applyText: (val) => { document.getElementById("socTiming").value = val; }
-      });
-
-      // 3. Breathing / Respiratory prompts (always available core tab)
-      if (!ctx.qRpAusc) add({
-        id: "resp_ausc",
-        label: "🫁 Exam: Chest Auscultation?",
-        urgent: ctx.news.spo2 <= 93 || ctx.news.rr >= 21,
-        question: "What did you hear on chest auscultation?",
-        options: [
-          { label: "Clear Bilateral Air Entry", apply: () => {} },
-          { label: "Widespread Wheeze (Asthma/COPD)", red: true, apply: () => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = "Widespread Expiratory Wheeze (Asthma / COPD)"; } },
-          { label: "Bibasal Crackles (LVF)", red: true, apply: () => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = "Bibasal Crackles / Crepitations (LVF / Pulmonary Oedema)"; } },
-          { label: "Focal Crackles (Pneumonia)", apply: () => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = "Focal Crackles / Bronchial Breathing (Pneumonia)"; } },
-          { label: "Unilateral Reduced/Absent (Pneumothorax!)", red: true, apply: () => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = "Reduced / Absent Unilateral Air Entry (Pneumothorax!)"; } }
-        ],
-        textInput: true,
-        textPlaceholder: "Or type custom chest sounds…",
-        applyText: (val) => { openBranch("qRpAusc", "br-rp-ausc"); document.getElementById("auscultation").value = val; }
-      });
-
-      // 4. Neuro / Stroke prompts (always available core tab)
+      // Neuro / Stroke prompts
       if (ctx.anyNeuro && !document.getElementById("onsetHours").value) add({
         id: "stroke_onset",
         label: "⏱️ Crucial: Time last seen well?",
         urgent: true,
         question: "When were neurological symptoms first noticed / last known well?",
         options: [
-          { label: "< 4.5 hours (Thrombolysis Window)", red: true, apply: () => { document.getElementById("onsetHours").value = "< 4.5 hours (Thrombolysis Window)"; } },
-          { label: "4.5 – 24 hours (Thrombectomy Window)", red: true, apply: () => { document.getElementById("onsetHours").value = "4.5 – 24 hours (Extended / Thrombectomy)"; } },
-          { label: "> 24 hours", apply: () => { document.getElementById("onsetHours").value = "> 24 hours"; } },
-          { label: "Wake-up / Unknown Onset", apply: () => { document.getElementById("onsetHours").value = "Wake-up / Unknown Onset"; } }
+          { label: "< 4.5 hours (Thrombolysis Window)", red: true, note: "Last known well <4.5 hours ago.", apply: () => { document.getElementById("onsetHours").value = "< 4.5 hours (Thrombolysis Window)"; } },
+          { label: "4.5 – 24 hours (Thrombectomy Window)", red: true, note: "Last known well 4.5–24 hours ago.", apply: () => { document.getElementById("onsetHours").value = "4.5 – 24 hours (Extended / Thrombectomy)"; } },
+          { label: "> 24 hours", note: "Neurological onset >24 hours ago.", apply: () => { document.getElementById("onsetHours").value = "> 24 hours"; } },
+          { label: "Wake-up / Unknown Onset", note: "Wake-up / unknown stroke onset.", apply: () => { document.getElementById("onsetHours").value = "Wake-up / Unknown Onset"; } }
         ],
         textInput: true,
         textPlaceholder: "Or type exact time (e.g. 13:45 — 40 mins ago)…",
+        notePrefix: "Last known well: ",
         applyText: (val) => { document.getElementById("onsetHours").value = val; }
       });
 
-      // 5. Trauma prompts
+      // Trauma prompts
       if (activeModules.has("trauma") && !document.getElementById("moi").value) add({
         id: "tr_moi",
         label: "🚑 Ask: Mechanism of Injury?",
         urgent: true,
         question: "What was the Mechanism of Injury (MOI)?",
         options: [
-          { label: "RTC (High Speed / Pedestrian / Bike)", red: true, apply: () => { document.getElementById("moi").value = "RTC (High Speed / Pedestrian / Cyclist / Motorcyclist)"; } },
-          { label: "Fall from Height (>2m)", red: true, apply: () => { document.getElementById("moi").value = "Fall from Height (>2m / Stairs)"; } },
-          { label: "Blunt Assault / Sport", apply: () => { document.getElementById("moi").value = "Blunt Assault / Sporting Injury"; } },
-          { label: "Penetrating (Stab / GSW)", red: true, apply: () => { document.getElementById("moi").value = "Penetrating (Stabbing / GSW)"; } }
+          { label: "RTC (High Speed / Pedestrian / Bike)", red: true, note: "MOI: High-speed RTC.", apply: () => { document.getElementById("moi").value = "RTC (High Speed / Pedestrian / Cyclist / Motorcyclist)"; } },
+          { label: "Fall from Height (>2m)", red: true, note: "MOI: Fall from height (>2m).", apply: () => { document.getElementById("moi").value = "Fall from Height (>2m / Stairs)"; } },
+          { label: "Blunt Assault / Sport", note: "MOI: Blunt assault / sporting injury.", apply: () => { document.getElementById("moi").value = "Blunt Assault / Sporting Injury"; } },
+          { label: "Penetrating (Stab / GSW)", red: true, note: "MOI: Penetrating trauma.", apply: () => { document.getElementById("moi").value = "Penetrating (Stabbing / GSW)"; } }
         ],
         textInput: true,
         textPlaceholder: "Or type exact MOI…",
+        notePrefix: "MOI: ",
         applyText: (val) => { document.getElementById("moi").value = val; }
       });
 
-      // 6. Mental Health prompts
+      // Mental Health prompts
       if (activeModules.has("mental") && !ctx.mhOverdose) add({
         id: "mh_od",
         label: "💊 Ask: Any overdose or self-harm?",
         urgent: true,
         question: "Has the patient taken an overdose or caused acute physical self-harm?",
         options: [
-          { label: "No Overdose / No Self-Harm", apply: () => {} },
-          { label: "Yes — Overdose / Self-Harm", red: true, apply: () => { openBranch("mhOverdose", "br-mh-sh"); } }
+          { label: "No Overdose / No Self-Harm", note: "Denies overdose or acute self-harm.", apply: () => {} },
+          { label: "Yes — Overdose / Self-Harm", red: true, note: "Reports overdose/acute self-harm.", apply: () => { openBranch("mhOverdose", "br-mh-sh"); } }
         ],
         textInput: true,
         textPlaceholder: "Or type substance & dose (auto-marks Overdose)…",
+        notePrefix: "Overdose/Self-harm: ",
         applyText: (val) => { openBranch("mhOverdose", "br-mh-sh"); document.getElementById("mhAgent").value = val; }
       });
 
-      // 7. Stable Safety Netting prompt
+      // Stable Safety Netting prompt
       if (ctx.news.total <= 2 && ctx.gcs.total === 15 && !document.getElementById("safetyNetGiven").checked) add({
         id: "safe_net",
         label: "✅ Leaving at home? Log Safety Netting",
         urgent: false,
         question: "Have you given verbal & written worsening advice (Safety Netting)?",
         options: [
-          { label: "Yes — Safety Netting Given", apply: () => { document.getElementById("safetyNetGiven").checked = true; } },
-          { label: "Not Applicable (Conveying)", apply: () => {} }
+          { label: "Yes — Safety Netting Given", autoNext: false, apply: () => { document.getElementById("safetyNetGiven").checked = true; } },
+          { label: "Not Applicable (Conveying)", autoNext: false, apply: () => {} }
         ]
       });
 
